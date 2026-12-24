@@ -1,5 +1,5 @@
 name: Build for Windows
-# Runs on every push to main. Push a tag such as v18 to also publish a download under Releases.
+# Runs on every push to main. Publish a release (or push a tag such as v18) and the download is added to it.
 on:
   push:
     branches: [main]
@@ -48,4 +48,9 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "${{ github.ref_name }}" dist/Lumipine-Windows.zip --title "Lumipine ${{ github.ref_name }}" --generate-notes
+        run: |
+          # a release made on the website already exists: just add the download to it
+          gh release view "${{ github.ref_name }}" *> $null
+          if ($LASTEXITCODE -eq 0) { gh release upload "${{ github.ref_name }}" dist/Lumipine-Windows.zip --clobber }
+          else { gh release create "${{ github.ref_name }}" dist/Lumipine-Windows.zip --title "Lumipine ${{ github.ref_name }}" --generate-notes }
+          exit $LASTEXITCODE

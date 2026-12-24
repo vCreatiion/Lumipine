@@ -39,12 +39,7 @@ npm start        # run it
 npm run build    # make the Windows app in dist/
 ```
 
-GitHub also builds it on every push to `main`. To publish a new download, push a tag:
-
-```bash
-git tag v18
-git push origin v18
-```
+GitHub also builds it on every push to `main`. To publish a new download, open **Releases**, choose **Draft a new release**, type a new tag such as `v19` and publish. The download is added a few minutes later.
 
 ## Where things are
 
