@@ -7,7 +7,7 @@ permissions:
 jobs:
   look:
     runs-on: windows-latest
-    timeout-minutes: 14
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -18,6 +18,7 @@ jobs:
         shell: pwsh
         run: |
           Invoke-WebRequest https://cdn.akamai.steamstatic.com/client/installer/SteamSetup.exe -OutFile s.exe
-          Start-Process ./s.exe -ArgumentList '/S' -Wait; Get-ChildItem 'C:/Program Files (x86)/Steam' | Select-Object Name | Out-String
-      - run: node wintest/steam.js
+          Start-Process ./s.exe -ArgumentList '/S' -Wait; Start-Process 'C:/Program Files (x86)/Steam/steam.exe'
+          foreach ($i in 1..40) { Start-Sleep 10; if (@(Get-Process steamwebhelper -ErrorAction SilentlyContinue).Count -gt 2) { "ready after $($i*10)s"; break } }; Start-Sleep 15
       - run: node wintest/real.js
+      - run: node wintest/steam.js
