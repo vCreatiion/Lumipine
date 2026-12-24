@@ -8,7 +8,7 @@ const every = (ms, fn) => { fn(); tick = setInterval(fn, ms); };
 const LOOKS = { dream:{ name:'Dream', size:[392,246] }, classic:{ name:'Classic', size:[360,280] }, turntable:{ name:'Turntable', size:[360,470] }, poster:{ name:'Big cover', size:[340,500] },
   cassette:{ name:'Cassette', size:[360,390] }, compact:{ name:'Mini bar', size:[520,190] }, wave:{ name:'Visualizer', size:[360,370] } };
 function musicView(kind) {
-    const appName = kind === 'applemusic' ? 'Apple Music' : 'Spotify';
+    const appName = { applemusic:'Apple Music', ytmusic:'YouTube Music' }[kind] || 'Spotify';
     const cover = el('div', { class:'cover' }, icon(kind));
     const song = el('div', { class:'song' }, 'Connecting…'), artist = el('div', { class:'dim' });
     const at = el('span', {}, '0:00'), len = el('span', {}, '0:00'), bar = el('i');
@@ -23,7 +23,7 @@ function musicView(kind) {
     cover.classList.toggle('record', data().record !== false);
     cover.onclick = () => { data().record = data().record === false; commit(); cover.classList.toggle('record', data().record); };
     const vol = el('input', { type:'range', min:0, max:1, step:0.01, disabled:true, title:appName + ' volume' });
-    const open = el('button', { onclick:kind === 'applemusic' ? api.openApple : api.openSpotify, hidden:true }, 'Open ' + appName);
+    const open = el('button', { onclick:kind === 'ytmusic' ? () => ytHere(true) : kind === 'applemusic' ? api.openApple : api.openSpotify, hidden:true }, 'Open ' + appName);
     let busy = false, dragging = false, wanted = null, shown = null;
     const clock = x => `${Math.floor(x / 60)}:${String(Math.floor(x % 60)).padStart(2, '0')}`;
     // mute = turn the app's own volume to 0, remembering where it was
@@ -86,10 +86,21 @@ function musicView(kind) {
       el('div', { class:'progress' }, at, track, len),
       el('div', { class:'controls' }, button('prev', 'Previous song', 'prev'), jump('rewind', 'Back 10 seconds', -10), play, jump('forward', 'Forward 10 seconds', 10), button('next', 'Skip song', 'next')),
       el('div', { class:'vol' }, mute, vol, design), note);
+    if (kind === 'ytmusic') { open.replaceChildren(icon('play'), 'Play it here'); body.querySelector('.vol').append(el('button', { class:'ythere', title:'Browse YouTube Music in this widget', onclick:() => ytHere(true) }, icon('search'))); open.after(el('button', { class:'ytmine', title:'Uses the browser you are signed in to', onclick:() => api.open('https://music.youtube.com') }, icon('external'), 'Open in my browser')); }
     let polling = false;
     every(1000, async () => { if (polling || busy) return; polling = true; await run(); polling = false; });
   }
 
+// YouTube Music inside the widget. The page stays loaded behind the controls, so the music keeps playing when you go back to them.
+let ytPage = null;
+function ytHere(on) {
+  if (on && !ytPage) {
+    const view = el('webview', { class:'page', partition:'persist:web', allowpopups:'', src:'https://music.youtube.com' }), wait = el('div', { class:'webwait' }, 'Loading YouTube Music…'), nav = (g, t, fn) => el('button', { title:t, onclick:fn }, icon(g));
+    view.addEventListener('did-stop-loading', () => { wait.hidden = true; }); view.addEventListener('did-fail-load', e => { if (e.isMainFrame && e.errorCode !== -3) { wait.hidden = false; wait.textContent = "YouTube Music didn't load. Check your internet and press reload."; } });
+    ytPage = el('div', { class:'ytpage' }, el('div', { class:'webtop' }, nav('back', 'Back', () => view.canGoBack() && view.goBack()), nav('refresh', 'Reload', () => view.reload()), el('span', { class:'dim' }, 'YouTube Music'), el('button', { class:'ytctl', onclick:() => ytHere(false) }, icon('music'), 'Controls'), nav('external', 'Open in my browser, where I am signed in', () => api.open('https://music.youtube.com'))), view, wait); $('#card').append(ytPage);
+  }
+  if (!ytPage) return; ytPage.classList.toggle('away', !on); if (on) { const d = data(); if (innerWidth < 560 || innerHeight < 480) { d.small = [innerWidth, innerHeight]; commit(); api.resize(id, Math.max(innerWidth, 680), Math.max(innerHeight, 560)); } } else if (data().small) { api.resize(id, ...data().small); delete data().small; commit(); }
+}
 const views = {
   custom: () => customView(),
   discord: () => discordView(),
@@ -121,6 +132,7 @@ const views = {
   dock: () => dockView(),
   spotify: () => musicView('spotify'),
   applemusic: () => musicView('applemusic'),
+  ytmusic: () => musicView('ytmusic'),
   notes() {
     const a = el('textarea', { class:'field', placeholder:'Type anything…', value: data().text || '' });
     a.oninput = () => { data().text = a.value; commit(); };
@@ -255,7 +267,17 @@ $('#title').onchange = e => { data().title = e.target.value.trim(); commit(); };
 $('#color').onclick = () => api.pickColor(id);
 $('#gear').append(icon('gear')); $('#close').append(icon('close'));
 $('#gear').onclick = () => me.type === 'clock' ? api.panelAt('clocks', id) : me.type === 'custom' ? api.panelAt('wstudio') : me.type === 'launcher' ? api.panelAt('fstudio') : me.type === 'dock' ? api.panelAt('dock') : api.panel();
-$('#close').onclick = () => api.remove(id);
+$('#close').onclick = () => api.remove(id); $('#close').title = 'Remove this widget';
+// drag from the title bar, or from any empty part of a simple widget. The mouse stays visible to the page, so buttons always show up.
+const BUSY = ['launcher','web','discord','wiki','files','notes','todo','folder','favorites','search','quick','dock'], HANDS = 'button,input,textarea,select,a,video,webview,label,[contenteditable],.line.seek,.menu,.sheet,.scroll,#grip,.tools';
+let hold = null;
+function mayGrab(t) { if (state.locked || document.body.classList.contains('full') || me.type === 'dock') return false; const inHead = t.closest('header'); if (t.id === 'title') return document.activeElement !== t; if (t.closest(HANDS)) return false; if (inHead) return true; if (BUSY.includes(me.type)) return false; for (let n = t; n && n !== document.body; n = n.parentElement) if (n.onclick || n.tabIndex >= 0 || getComputedStyle(n).cursor === 'pointer') return false; return true; }
+document.addEventListener('pointerdown', e => { if (e.button || !me || !mayGrab(e.target)) return; hold = { x:e.screenX, y:e.screenY, id:e.pointerId, on:false, t:e.target }; });
+document.addEventListener('pointermove', e => { if (!hold || hold.on || e.pointerId !== hold.id) return; if (!(e.buttons & 1)) { hold = null; return; } if (Math.hypot(e.screenX - hold.x, e.screenY - hold.y) < 4) return; hold.on = true; try { document.documentElement.setPointerCapture(hold.id); } catch {} document.body.classList.add('moving'); getSelection()?.removeAllRanges(); api.grab(id); });
+const release = () => { if (hold?.on) { api.letGo(); document.body.classList.remove('moving'); addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); }, { capture:true, once:true }); setTimeout(() => dispatchEvent(new Event('dropped')), 0); } hold = null; };
+for (const n of ['pointerup','pointercancel','lostpointercapture']) document.addEventListener(n, release, true);
+document.addEventListener('contextmenu', e => { if (!me || e.defaultPrevented || e.target.closest('input,textarea,.sheet,.layer')) return; if (me.type === 'launcher' && !e.target.closest('header')) return; e.preventDefault(); api.widgetMenu(id); });
+api.onFlash?.(() => { const c = $('#card'); c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash'); setTimeout(() => c.classList.remove('flash'), 1700); });
 $('#grip').onpointerdown = e => {
   const g = e.target, x = e.screenX, y = e.screenY, w = innerWidth, h = innerHeight;
   g.setPointerCapture(e.pointerId);

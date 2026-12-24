@@ -10,6 +10,14 @@ const FOLDER = {
 // picture folders designed by the owner of Lumipine
 const SKINS = { emerald:'Emerald', sky:'Sky', cobalt:'Cobalt', violet:'Violet', rose:'Rose', gold:'Gold', silver:'Silver', ruby:'Ruby', royal:'Royal', teal:'Teal', leaf:'Leaf', mint:'Mint', lavender:'Lavender', amber:'Amber', steel:'Steel', smoke:'Smoke', lime:'Lime', cyan:'Cyan', blush:'Blush', amethyst:'Amethyst', pineforest:'Pine Forest', blueflame:'Blue Flame', violetsmoke:'Violet Smoke', sakura:'Sakura', goldenembers:'Golden Embers', icecrystal:'Ice Crystal', redfire:'Red Fire', lightning:'Lightning', bubbles:'Bubbles', vines:'Vines', sunset:'Sunset', space:'Space', whitesmoke:'White Smoke', rainbow:'Rainbow', magnolia:'Magnolia', nightpeaks:'Night Peaks' };
 const GLASS = Object.keys(SKINS).slice(0, 20);
+// what moves on each picture folder: [kind, color, second color]
+const ALIVE = { pineforest:['fly','#b8ffcf'], blueflame:['fire','#5cc4ff','#e2f6ff'], violetsmoke:['smoke','#b27bff'], sakura:['petal','#ff9ecb','#ffd6ea'], goldenembers:['ember','#ffb02e','#ffe59a'], icecrystal:['snow','#e6f8ff'], redfire:['fire','#ff5a2a','#ffd36b'], lightning:['bolt','#cfe0ff'], bubbles:['bubble','#aeeaff'], vines:['fly','#b6ff8a'], sunset:['ember','#ff9a5c','#ffe0a8'], space:['star','#ffffff'], whitesmoke:['smoke','#eef2ff'], rainbow:['star','#fff2b0'], magnolia:['petal','#ffe3ee','#ffffff'], nightpeaks:['star','#cfe4ff'] };
+const COUNT = { fire:7, ember:8, smoke:5, petal:6, snow:9, bubble:7, star:9, fly:7, bolt:2 };
+function alive(skin) {
+  const [kind, a, b] = ALIVE[skin] || ['sheen'], box = el('em', { class:'ffx x-' + kind }); if (kind === 'sheen' || kind === 'bolt') { box.style.setProperty('--mask', `url(folders/${skin}.webp)`); if (kind === 'sheen') { box.append(el('b')); return box; } }
+  for (let i = 0; i < COUNT[kind]; i++) { const p = el('b'), r = n => ((i * 73 + n * 41 + skin.length * 17) % 97) / 97, s = p.style; s.left = 8 + r(1) * 80 + '%'; s.setProperty('--dx', (r(2) * 22 - 11).toFixed(1) + 'px'); s.setProperty('--c', i % 3 === 2 && b ? b : a); s.setProperty('--s', (.65 + r(3) * .7).toFixed(2)); s.setProperty('--y', 12 + r(4) * 66 + '%'); s.animationDuration = ({ fire:1.1, ember:2.4, smoke:4.2, petal:4.4, snow:4.6, bubble:3.4, star:2.6, fly:4.2, bolt:3.6 }[kind] * (.8 + r(5) * .6)).toFixed(2) + 's'; s.animationDelay = (-r(6) * 5).toFixed(2) + 's'; box.append(p); }
+  return box;
+}
 // a guess at a fitting symbol and color from a folder's name
 const NAME_HINTS = [[/game|steam|epic|mod|roblox|minecraft/i,'game','#7c6cff'],[/music|song|audio|beat|playlist/i,'music','#d4cc4f'],[/movie|film|video|clip|record|anime|show/i,'film','#6a68f5'],[/photo|pic|image|screenshot|camera|wallpaper/i,'photo','#4fb8e8'],[/work|job|office|client|business/i,'work','#d9944a'],[/school|homework|class|study|college|book|read|note/i,'book','#e86a5c'],[/download|install|setup/i,'download','#5fcf7a'],[/code|dev|script|project|github|program/i,'code','#ff6bab'],[/design|art|draw|paint|edit|creative/i,'brush','#6f9cf5'],
   [/money|tax|bank|bill|budget|finance|invoice/i,'coins','#cf6af0'],[/trip|travel|vacation|flight|holiday/i,'plane','#e0ac5a'],[/food|recipe|cook|meal/i,'food','#5fdc9a'],[/chat|friend|discord|social|message/i,'discord','#7480ff'],[/\bai\b|gpt|claude|bot/i,'bot','#5cc6e6'],[/web|site|link|browser|internet/i,'web','#45c4d8'],[/fav|best|star|important/i,'star','#7be060'],[/sale|chart|stat|report|data/i,'chart','#a9d65a'],[/system|setting|admin|config|tool|util/i,'cog','#ef7f5f'],[/love|family|home|personal/i,'heart','#ff7d9c'],[/backup|archive|old|zip/i,'box','#9aa7bd']];
@@ -41,6 +49,7 @@ function folderBase(look, color, items) {   // look: a full spec from Folder Stu
   const f = typeof look === 'object' && look ? look : { finish:look || 'classic', color };
   if (SKINS[f.skin]) {
     const n = el('div', { class:`folder3d skin fe-${f.effect || 'none'} fa-${f.anim || 'open'}` }, el('img', { src:`folders/${f.skin}.webp`, draggable:false }));
+    if (f.anim !== 'none') { n.append(alive(f.skin)); if (['redfire','blueflame'].includes(f.skin)) n.append(el('img', { class:'lick', src:`folders/${f.skin}.webp`, draggable:false })); }
     if (f.emblem && PATHS[f.emblem]) n.append(el('s', {}, icon(f.emblem)));
     if (f.effect === 'sparkle') n.append(el('em', {}, el('b'), el('b'), el('b'))); if (f.effect === 'ring') n.append(el('em'));
     n.style.setProperty('--f', f.color || '#7fe8ff'); return n;

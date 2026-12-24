@@ -7,11 +7,13 @@ const STORES = {
   epic:{ name:'Epic Games', web:{ store:['Store','https://store.epicgames.com/'], free:['Free games','https://store.epicgames.com/free-games'] }, acts:[['library','Library','grid'], ['store','Store in the app','shop']] },
   gog:{ name:'GOG', web:{ store:['Store','https://www.gog.com/'], games:['My GOG games','https://www.gog.com/account'] }, acts:[] }, ubi:{ name:'Ubisoft Connect', web:{ store:['Store','https://store.ubisoft.com/'] }, acts:[] }, ea:{ name:'EA', web:{ store:['Store','https://www.ea.com/games'] }, acts:[] }, bnet:{ name:'Battle.net', web:{ store:['Store','https://shop.battle.net/'] }, acts:[] } };
 Object.assign(SIDE, { gog:['shop',285], ubi:['shop',220], ea:['shop',5], bnet:['shop',200] });
+// pages shown by the store's own program when it is installed: [page, name, what to ask it for]
+const INAPP = { steam:[['library','Library'], ['store','Store'], ['community','Community'], ['market','Market'], ['downloads','Downloads'], ['profile','My profile']], epic:[['library','Library'], ['store','Store']], gog:[['open','GOG Galaxy']], ubi:[['open','Ubisoft Connect']], ea:[['open','EA app']], bnet:[['open','Battle.net']] };
 function launcherView() {
   const d = data();
   d.folders ||= [{ id:'fav', name:'Favorites', icon:'star', items:[] }];
   d.overrides ||= {};
-  d.tab ||= 'all';
+  d.tab ||= 'all'; for (const k in d.pages || {}) if (String(d.pages[k]).startsWith('app:')) d.pages[k] = 'games';
   let library = [], loading = true, query = '';
   const save = () => commit();
   const folder = () => d.folders.find(f => f.id === d.tab);
@@ -165,7 +167,7 @@ function launcherView() {
   const ABOUT = { gog:'GOG games on this PC', ubi:'Ubisoft games on this PC', ea:'EA games show under Programs', bnet:'Battle.net games show under Programs', steam:'Everything in your Steam library', epic:'Everything in your Epic library', app:'Programs installed on this PC', emu:'Your retro games, sorted by console', workshop:'Mods and creations you have downloaded', get:'Games you own that are not on this PC yet' };
   function banner(key, title, count) {
     const [, h] = SIDE[key], face = sideIcon(key), n = el('div', { class:'banner' }, face, el('div', { class:'bantext' }, el('b', {}, title), el('small', {}, loading ? 'Scanning…' : `${ABOUT[key]}  ·  ${count}`)), el('div', { class:'row' }, ...{
-      ...(STORES[key] ? { [key]:[el('button', { class:'playbig', title:'Lay the real app right over this widget', onclick:() => told(key, api.storeHere(key)) }, icon('window'), `Open ${STORES[key].name} here`), ...STORES[key].acts.map(([a, n, g]) => el('button', { title:n, onclick:() => told(key, api.storeAct(key, a)) }, icon(g), n))] } : {}),
+      ...(STORES[key] ? { [key]:[el('button', { class:'playbig', title:'Shows the real app inside this tab, signed in as you', onclick:() => { (d.pages ||= {})[key] = 'app:' + INAPP[key][0][0]; if (d.useWeb) delete d.useWeb[key]; save(); draw(); } }, icon('window'), `Open ${STORES[key].name}`), ...STORES[key].acts.map(([a, n, g]) => el('button', { title:n, onclick:() => told(key, api.storeAct(key, a)) }, icon(g), n))] } : {}),
       emu:[el('button', { onclick:() => addEmu('folder') }, icon('plus'), 'Game folder'), el('button', { onclick:() => addEmu('emulator') }, icon('plus'), 'Emulator')] }[key] || [])); n.style.setProperty('--h', h); face.classList.remove('small'); return n;
   }
   // ---- names view: a list on the left, everything about the selected one on the right ----
@@ -199,13 +201,27 @@ function launcherView() {
   // ---- a store's own web pages, inside the launcher ----
   const storeBar = el('div', { class:'storebar', hidden:true }), web = el('div', { class:'storeweb', hidden:true }); let webFor = '', haveStores = [];
   function drawStore() {
-    const s = STORES[d.tab], pages = d.pages ||= {}, page = s ? pages[d.tab] || 'games' : 'games'; storeBar.hidden = !s; if (s) storeBar.replaceChildren(el('div', { class:'seg' }, ...[['games','My games'], ...Object.entries(s.web).map(([k, v]) => [k, v[0]])].map(([k, n]) => el('button', { class:k === page ? 'on' : '', onclick:() => { pages[d.tab] = k; save(); draw(); } }, n))));
+    const s = STORES[d.tab], pages = d.pages ||= {}, inApp = !!s && haveStores.includes(d.tab) && !d.useWeb?.[d.tab]; let page = s ? pages[d.tab] || 'games' : 'games'; if (s && page.startsWith('app:') && !inApp) page = 'games'; if (s && inApp && s.web[page]) page = INAPP[d.tab].some(x => x[0] === page) ? 'app:' + page : 'games'; storeBar.hidden = !s; if (s) storeBar.replaceChildren(el('div', { class:'seg' }, ...[['games','My games'], ...(inApp ? INAPP[d.tab].map(([k, n]) => ['app:' + k, n]) : Object.entries(s.web).map(([k, v]) => [k, v[0]]))].map(([k, n]) => el('button', { class:k === page ? 'on' : '', onclick:() => { pages[d.tab] = k; save(); draw(); } }, n))));
+    if (s && page.startsWith('app:')) { showApp(d.tab, page.slice(4)); webFor = ''; web.hidden = true; return true; } hideApp();
     const on = !!s && page !== 'games'; web.hidden = !on; const want = on ? d.tab + '/' + page : ''; if (want !== webFor) { webFor = want; web.replaceChildren(); if (on) {
       const view = el('webview', { class:'page', partition:'persist:web', allowpopups:'', src:s.web[page][1] }), where = el('span', { class:'dim' }), note = el('div', { class:'webwait' }, 'Loading…'); let bad = false; const nav = (g, t, fn) => el('button', { title:t, onclick:fn }, icon(g));
       view.addEventListener('did-navigate', () => { try { where.textContent = new URL(view.getURL()).hostname; } catch {} }); view.addEventListener('did-start-loading', () => { bad = false; }); view.addEventListener('did-stop-loading', () => { note.hidden = !bad; }); view.addEventListener('did-fail-load', e => { if (e.isMainFrame && e.errorCode !== -3) { bad = true; note.hidden = false; note.textContent = `${s.name} didn't load. Check your internet, or open it in your browser.`; } });
       web.append(el('div', { class:'webtop' }, nav('back', 'Back', () => view.canGoBack() && view.goBack()), nav('refresh', 'Reload', () => view.reload()), where, nav('external', 'Open in my browser', () => api.open(view.getURL() || s.web[page][1]))), view, note); } }
     return on;
   }
+  // the store's real program, held over this space
+  const zone = el('div', { class:'dockzone', hidden:true }); let zoneFor = '';
+  const room = () => { const r = zone.getBoundingClientRect(); return { x:r.x, y:r.y, w:r.width, h:r.height }; };
+  new ResizeObserver(() => { if (zoneFor && !zone.hidden) api.dockMove(room()); }).observe(zone);
+  const zoneSay = (title, text, ...buttons) => zone.replaceChildren(el('div', {}, el('b', {}, title), text, el('div', { class:'row' }, ...buttons.filter(Boolean))));
+  const toGames = k => { d.pages[k] = 'games'; save(); draw(); };
+  async function showApp(k, page) {
+    zone.hidden = false; const name = STORES[k].name, want = k + '/' + page; if (zoneFor === want) return; const first = zoneFor.split('/')[0] !== k; zoneFor = want; const webBtn = Object.keys(STORES[k].web).length ? el('button', { onclick:() => { (d.useWeb ||= {})[k] = true; d.pages[k] = Object.keys(STORES[k].web)[0]; save(); draw(); } }, 'Use the website instead') : null;
+    if (first) zoneSay(`Opening ${name}…`, 'It shows up right here, signed in as you.', webBtn); await new Promise(r => requestAnimationFrame(r)); if (zoneFor !== want) return; const r = await api.dockShow(k, page, room()); if (zoneFor !== want) return;
+    if (r === 'missing') zoneSay(`${name} isn't installed`, 'You can still use its website here.', webBtn); else if (r === 'outside') zoneSay(`${name} is open`, "It opened in its own window, because Windows wouldn't let it sit in here.", webBtn);
+  }
+  function hideApp() { zone.hidden = true; if (!zoneFor) return; zoneFor = ''; api.dockLeave(); }
+  api.onDockin(m => { if (!zoneFor.startsWith(m.key + '/')) return; const k = m.key, name = STORES[k].name, again = el('button', { class:'playbig', onclick:() => { const p = zoneFor.split('/')[1]; zoneFor = ''; showApp(k, p); } }, icon('refresh'), 'Show it again'); if (m.state === 'closed') zoneSay(`${name} was closed or minimized`, 'Your games are still here in the launcher.', again, el('button', { onclick:() => toGames(k) }, 'My games')); if (m.state === 'none') zoneSay(`${name} didn't show a window`, 'It may still be starting or updating.', again, el('button', { onclick:() => toGames(k) }, 'My games')); });
   const real = {};   // the stores' own icons, when they are installed
   api.stores().then(l => { haveStores = l; for (const k of l) if (!['steam','epic'].includes(k)) api.storeIcon(k).then(u => { if (u) { real[k] = u; draw(); } }); draw(); });
   for (const k of ['steam','epic']) api.storeIcon(k).then(u => { if (u) { real[k] = u; draw(); } });
@@ -307,7 +323,7 @@ function launcherView() {
   const views = el('div', { class:'views' }, sizer, sort, toggle);
   const bar = el('div', { class:'bar' }, el('label', { class:'searchbox' }, icon('search'), search), edit, el('button', { title:'Themes', onclick:() => themePicker(layer) }, icon('palette')), el('button', { title:'Scan again', onclick:() => load(true) }, icon('refresh')), full);
   const files = el('div', { class:'files', hidden:true }), modBox = el('div', { class:'modbox', hidden:true }), watchBox = el('div', { class:'modbox', hidden:true });
-  body.append(el('div', { class:'launchpad' }, tabs, el('div', { class:'pane' }, storeBar, web, bar, el('div', { class:'headrow' }, heading, views), grid, files, modBox, watchBox, status)), layer);
+  body.append(el('div', { class:'launchpad' }, tabs, el('div', { class:'pane' }, storeBar, web, zone, bar, el('div', { class:'headrow' }, heading, views), grid, files, modBox, watchBox, status)), layer);
   addEventListener('looks', () => { if (d.tab === 'files' && !document.querySelector('.sheet')) draw(); });
   load(false);
 }

@@ -5,10 +5,10 @@ body{--fg:#f4f4fb;--dim:#a9a9c4;--bg:22,22,38;--tint:rgba(255,255,255,.07);color
 #card{position:relative;height:100%;display:flex;flex-direction:column;border-radius:var(--radius);overflow:hidden;
  background:linear-gradient(150deg,color-mix(in srgb,var(--accent) 26%,transparent),transparent 60%),rgba(var(--bg),var(--alpha));
  border:1px solid color-mix(in srgb,var(--accent) 35%,transparent)}
-header{display:flex;align-items:center;gap:6px;padding:10px 12px 2px 16px;-webkit-app-region:drag;cursor:move}
-body.locked header{-webkit-app-region:no-drag;cursor:default} body.locked #grip{display:none}
+header{display:flex;align-items:center;gap:6px;padding:10px 12px 2px 16px;cursor:move}
+body.locked header{cursor:default} body.locked #grip{display:none}
 #title{flex:1;min-width:0;background:none;border:0;color:var(--dim);font:600 11px inherit;font-family:inherit;letter-spacing:.12em;text-transform:uppercase;outline:0}
-input,button,textarea,.tools,.item{-webkit-app-region:no-drag}
+input,button,textarea,.tools,.item{}
 .tools{display:flex;gap:4px;opacity:0;transition:.15s} #card:hover .tools{opacity:1}
 button{background:var(--tint);border:0;color:inherit;border-radius:8px;min-width:24px;height:24px;padding:0 8px;cursor:pointer;font:12px inherit;font-family:inherit}
 button:hover{background:var(--accent);color:#fff}
@@ -91,7 +91,7 @@ body[data-art] #backdrop{opacity:.4}
 .tabs::-webkit-scrollbar{height:4px}
 .bar{display:flex;gap:6px} .bar button{height:34px;min-width:34px}
 .tiles{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;align-content:start;padding:3px 2px}
-.tile{position:relative;display:flex;flex-direction:column;gap:6px;cursor:pointer;min-width:0;outline:0;-webkit-app-region:no-drag}
+.tile{position:relative;display:flex;flex-direction:column;gap:6px;cursor:pointer;min-width:0;outline:0;}
 .art{aspect-ratio:3/4;border-radius:12px;overflow:hidden;display:grid;place-items:center;border:1px solid rgba(255,255,255,.08);transition:transform .15s,box-shadow .15s;
  background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 28%,var(--tint)),var(--tint))}
 .art img{width:52%;height:auto;max-height:70%;object-fit:contain} .art img.cover-art{width:100%;height:100%;max-height:none;object-fit:cover}
@@ -146,7 +146,7 @@ body.still *,body.still *::before,body.still *::after{animation:none!important;t
 .cover.record{border-radius:50%;position:relative;animation:turn 6s linear infinite paused;box-shadow:0 0 0 3px #111,0 4px 12px rgba(0,0,0,.4)}
 .cover.record::after{content:"";position:absolute;width:12px;height:12px;border-radius:50%;background:#111;border:2px solid rgba(255,255,255,.5)}
 .cover.record.spin{animation-play-state:running}
-.line.seek{cursor:pointer;height:6px;-webkit-app-region:no-drag}
+.line.seek{cursor:pointer;height:6px;}
 .controls{gap:8px} .controls .small{width:28px;height:28px} .controls .small .icon{width:14px;height:14px}
 /* launcher extras */
 .sheet{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;gap:8px;padding:14px;background:rgb(var(--bg));border-radius:inherit}
@@ -155,7 +155,7 @@ body.still *,body.still *::before,body.still *::after{animation:none!important;t
 .ws{display:flex;align-items:center;gap:10px;padding:6px;border-radius:10px;background:var(--tint);margin-bottom:5px;font-size:13px}
 .ws img,.ws .noimg{flex:none;width:52px;height:40px;object-fit:cover;border-radius:7px;display:grid;place-items:center}
 .ws span{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-body.full{padding:0} body.full #card{border-radius:0;animation:none} body.full #grip{display:none} body.full header{-webkit-app-region:no-drag;cursor:default}
+body.full{padding:0} body.full #card{border-radius:0;animation:none} body.full #grip{display:none} body.full header{cursor:default}
 body.full .tiles{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px} body.full .tile span{font-size:13px}
 body.full main{padding:8px 32px 24px}
 body[data-art]:not([data-style=glass]) #backdrop{opacity:.16}
@@ -198,9 +198,9 @@ body.full #card{clip-path:none;-webkit-mask:none;border-radius:0}
 /* web widget */
 .webbar button{height:34px;min-width:30px;padding:0 6px} .webbar .field{user-select:text}
 .sites{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
-.sites select{margin-left:auto;background:rgb(var(--bg));color:inherit;border:0;border-radius:8px;font-size:12px;height:24px;-webkit-app-region:no-drag}
+.sites select{margin-left:auto;background:rgb(var(--bg));color:inherit;border:0;border-radius:8px;font-size:12px;height:24px;}
 .page{flex:1;min-height:0;border-radius:10px;overflow:hidden;background:#000}
-.webbar,.sites{-webkit-app-region:no-drag}
+.webbar,.sites{}
 body.video header,body.video .webbar,body.video .sites{display:none} body.video main{padding:0;gap:0} body.video .page{border-radius:0}
 
 .ws-list.one{display:block}
@@ -221,7 +221,7 @@ body.video header,body.video .webbar,body.video .sites{display:none} body.video 
 .modes button.on{background:var(--accent);color:#fff}
 .crumbs{display:flex;flex-wrap:wrap;gap:5px;align-items:center;min-height:24px} .crumbs span{font-size:11px;overflow-wrap:anywhere} .crumbs .hover{outline:2px solid var(--accent)}
 .fgrid{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;align-content:start;padding:4px}
-.ftile{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 4px;border-radius:14px;cursor:pointer;min-width:0;-webkit-app-region:no-drag;transition:background .15s,transform .2s cubic-bezier(.3,1.6,.5,1);animation:appear .3s ease-out}
+.ftile{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 4px;border-radius:14px;cursor:pointer;min-width:0;transition:background .15s,transform .2s cubic-bezier(.3,1.6,.5,1);animation:appear .3s ease-out}
 .ftile:hover{background:var(--tint);transform:translateY(-4px)} .ftile.hover{outline:2px dashed var(--accent);transform:scale(1.07)}
 .ftile span{width:100%;font-size:11px;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .ftile .more{position:absolute;top:2px;right:2px;opacity:0;min-width:20px;height:20px;padding:0} .ftile:hover .more{opacity:1}
@@ -272,7 +272,7 @@ body.rune .soundbar .mine{flex:none;height:26px;font-size:11px;padding:0 10px}
 
 /* music designs */
 .deco{display:none} .seeknote{font-size:11px;text-align:center} .seeknote:empty{display:none}
-.looks{flex:none;max-width:104px;font-size:11px;background:rgb(var(--bg));color:inherit;border:0;border-radius:8px;height:22px;-webkit-app-region:no-drag}
+.looks{flex:none;max-width:104px;font-size:11px;background:rgb(var(--bg));color:inherit;border:0;border-radius:8px;height:22px;}
 /* turntable */
 body[data-look=turntable] .now{flex:1;flex-direction:column;justify-content:center;gap:12px;text-align:center}
 body[data-look=turntable] .cover{width:190px;height:190px;border-radius:50%;cursor:default;position:relative;animation:turn 7s linear infinite paused;background-size:58%;background-repeat:no-repeat;
@@ -320,7 +320,7 @@ body[data-style=blurple] #fx::before{background:radial-gradient(35% 25% at 30% 3
 /* default browser start page */
 .mybrowser{font-size:19px;font-weight:700;text-align:center} .big-search{height:38px;border-radius:19px;padding:0 16px;user-select:text}
 .dial{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
-.site{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 4px;border-radius:14px;cursor:pointer;font-size:11px;text-transform:capitalize;-webkit-app-region:no-drag}
+.site{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 4px;border-radius:14px;cursor:pointer;font-size:11px;text-transform:capitalize;}
 .site:hover{background:var(--tint)} .site i{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;font-style:normal;font-size:20px;font-weight:700;color:#fff;background:linear-gradient(140deg,var(--accent),color-mix(in srgb,var(--accent) 45%,#000))}
 .site button{position:absolute;top:2px;right:2px;opacity:0;min-width:18px;height:18px;padding:0} .site:hover button{opacity:1}
 .row .looks{flex:none;height:30px}
@@ -335,7 +335,7 @@ body.lofi #wall,body.lofi #fx,body.lofi #backdrop{display:none}
 body.lofi header,body.lofi main{position:relative;z-index:1} body.lofi header{text-shadow:0 1px 4px #000}
 body.lofi main{justify-content:flex-end;padding:6px 12px 14px;overflow:hidden}
 .lofigap{flex:1;min-height:0}
-.lofideck{display:flex;flex-direction:column;gap:7px;padding:10px;border-radius:16px;background:rgba(14,10,26,.8);backdrop-filter:blur(8px);text-align:center;-webkit-app-region:no-drag;width:100%;max-width:460px;margin:0 auto;box-sizing:border-box}
+.lofideck{display:flex;flex-direction:column;gap:7px;padding:10px;border-radius:16px;background:rgba(14,10,26,.8);backdrop-filter:blur(8px);text-align:center;width:100%;max-width:460px;margin:0 auto;box-sizing:border-box}
 .ltitle{font-size:17px;font-weight:700} .lofideck .dim{font-size:11px;margin-top:-5px}
 .lofideck .controls{display:flex;justify-content:center;align-items:center;gap:8px}
 .lofideck .controls button{width:34px;height:34px;padding:0;border-radius:50%} .lofideck .controls .main{width:46px;height:46px;background:var(--accent);color:#fff}

@@ -2,7 +2,7 @@
 const { globalShortcut, shell } = require('electron'), { execFile } = require('child_process');
 const KEY = /^(?:(?:Control|Alt|Shift|Super)\+){0,4}(?:[A-Z0-9]|F(?:[1-9]|1\d|2[0-4])|Space|Tab|Up|Down|Left|Right|Home|End|PageUp|PageDown|Insert|Delete|num[0-9]|numadd|numsub|nummult|numdiv|numdec|[-=\[\]\\;',.\/`]|MediaPlayPause|MediaNextTrack|MediaPreviousTrack|MediaStop|VolumeUp|VolumeDown|VolumeMute)$/;
 const ACTIONS = ['toggleAll','widget','music','layout','nextLayout','theme','open','panel','lock','launcher','search','note','effects','newWidget','launch','quick','rest','wallNext'];
-const PLAYERS = ['spotify','applemusic','lofi','any'], CMDS = ['toggle','next','prev','up','down','mute'];
+const PLAYERS = ['spotify','applemusic','ytmusic','lofi','any'], CMDS = ['toggle','next','prev','up','down','mute'];
 const usable = k => KEY.test(k) && (/^(F\d+|Media|Volume)/.test(k) || /^(Control|Alt|Super)/.test(k) || /\+(Control|Alt|Super)\+/.test(k));
 const clean = (h, trusted) => { const a = String(h?.arg ?? '').slice(0, 600); return h && KEY.test(h.keys) && ACTIONS.includes(h.action) && (trusted || !['open','launch'].includes(h.action) || /^https:\/\//i.test(a)) ? { id:typeof h.id === 'string' && /^[a-z0-9]{1,24}$/i.test(h.id) ? h.id : 'h' + Math.random().toString(36).slice(2, 9), keys:h.keys, action:h.action, arg:a, label:String(h.label ?? '').slice(0, 60), ...(PLAYERS.includes(h.player) ? { player:h.player } : {}), on:h.on !== false } : null; };
 const VK = { toggle:0xB3, next:0xB0, prev:0xB1, up:0xAF, down:0xAE, mute:0xAD };

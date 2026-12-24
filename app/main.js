@@ -12,9 +12,10 @@ app.setName('Lumipine');
 // widgets share one page process instead of having one each, and no spare one is kept waiting; saves a lot of memory
 app.commandLine.appendSwitch('process-per-site');
 app.commandLine.appendSwitch('disable-features', 'SpareRendererForSitePerProcess');
+const winapi = require('./winapi'), layer = require('./layer'), dockin = require('./dockin');
 const modman = require('./modman'), runeplug = require('./runeplug'), catalog = require('./catalog'), runewiki = require('./runewiki');
 const studio = require('./studio'), hotkeys = require('./hotkeys'), desk = require('./desk');
-const SIZES = { dock:[600,130], custom:[336,216], weather:[345,186], calendar:[323,240], search:[552,88], quick:[336,228], battery:[332,160], favorites:[554,157], gallery:[352,156], lofi:[400,600], clock:[300,170], notes:[280,260], todo:[280,320], folder:[340,260], system:[280,230], countdown:[280,180], photo:[320,240], spotify:[360,280], launcher:[880,580], web:[640,460], claude:[260,210], rune:[400,640], wiki:[440,640], discord:[900,640], applemusic:[360,280] };
+const SIZES = { dock:[600,130], custom:[336,216], weather:[345,186], calendar:[323,240], search:[552,88], quick:[336,228], battery:[332,160], favorites:[554,157], gallery:[352,156], lofi:[400,600], clock:[300,170], notes:[280,260], todo:[280,320], folder:[340,260], system:[280,230], countdown:[280,180], photo:[320,240], spotify:[360,280], ytmusic:[360,280], launcher:[880,580], web:[640,460], claude:[260,210], rune:[400,640], wiki:[440,640], discord:[900,640], applemusic:[360,280] };
 const DEFAULT = { theme:{ style:'glass', accent:'#7c6cff', opacity:0.88, radius:20 }, locked:false, onTop:false, widgets:[
   { id:'w1', type:'clock', x:40, y:40 }, { id:'w2', type:'folder', x:360, y:40 }, { id:'w3', type:'todo', x:40, y:230 } ] };
 let state, file, tray, panel, saveTimer, quitting = false, pickFor = null;
@@ -45,7 +46,7 @@ function writeNow() {   // written beside the old file and swapped in, so a cras
   const fd = fs.openSync(file + '.tmp', 'w'); try { fs.writeFileSync(fd, text); fs.fsyncSync(fd); } finally { fs.closeSync(fd); } fs.renameSync(file + '.tmp', file);
 }
 function save() { clearTimeout(saveTimer); saveTimer = setTimeout(writeNow, 250); }
-const webPrefs = type => ({ webviewTag: type === 'web' || type === 'discord' || type === 'launcher', preload: path.join(__dirname, 'preload.js'), backgroundThrottling: !['lofi','rune'].includes(type), contextIsolation: true, nodeIntegration: false });
+const webPrefs = type => ({ webviewTag: type === 'web' || type === 'ytmusic' || type === 'discord' || type === 'launcher', preload: path.join(__dirname, 'preload.js'), backgroundThrottling: !['lofi','rune'].includes(type), contextIsolation: true, nodeIntegration: false });
 // Web pages get no access to the app: no preload, no Node, sandboxed, and no camera, microphone or location.
 app.on('web-contents-created', (e, contents) => {
   contents.on('will-attach-webview', (ev, prefs, params) => {
@@ -106,11 +107,14 @@ function guard(win) {
 }
 function openWidget(w) {
   desk.settle(w); if (w.type === 'dock') desk.dockBounds(w);
-  const win = new BrowserWindow({ x:w.x, y:w.y, width:w.w, height:w.h, frame:false, transparent:true, resizable:false,
-    maximizable:false, fullscreenable:false, skipTaskbar:true, hasShadow:false, alwaysOnTop:state.onTop || w.type === 'dock', show:false, webPreferences:webPrefs(w.type) });
-  guard(win);
+  const win = new BrowserWindow({ x:w.x, y:w.y, width:w.w, height:w.h, frame:false, transparent:true, backgroundColor:'#00000000', roundedCorners:false, minimizable:false, resizable:false,
+    maximizable:false, fullscreenable:false, skipTaskbar:true, hasShadow:false, alwaysOnTop:state.onTop || !!w.pin || w.type === 'dock', show:false, webPreferences:webPrefs(w.type) });
+  guard(win); win.stay = !!w.pin || w.type === 'dock';
   win.loadFile('widget.html', { query: { id: w.id } });
-  win.once('ready-to-show', () => win.showInactive());
+  win.once('ready-to-show', () => { win.showInactive(); if (layer.up() && winapi.ok()) winapi.top(winapi.handle(win), true); });
+  // Windows can paint a pale box behind a see-through window when it gains or loses focus; asking for a clear background again removes it
+  for (const e of ['focus','blur']) win.on(e, () => { if (!win.isDestroyed()) win.setBackgroundColor('#00000000'); });
+  win.on('minimize', () => win.restore());
   win.on('moved', () => desk.moved(w, win)); const wc = win.webContents; wc.on('audio-state-changed', e => wc.audioOn = e.audible);
   win.on('closed', () => wins.delete(w.id));
   wins.set(w.id, win);
@@ -139,7 +143,7 @@ function addWidget(type, extra) {
   if (!SIZES[type]) return; desk.wake(); if (type === 'dock' && state.widgets.some(w => w.type === 'dock')) return openAt('dock');
   const a = screen.getPrimaryDisplay().workArea, n = state.widgets.length % 8;
   const w = { id:'w' + Date.now().toString(36), type, x:a.x+80+n*36, y:a.y+80+n*36, w:SIZES[type][0], h:SIZES[type][1], data:{} };
-  if (type === 'applemusic') w.color = '#fa2d48';
+  if (type === 'applemusic') w.color = '#fa2d48'; if (type === 'ytmusic') w.color = '#ff2b3d';
   if (type === 'discord') { w.color = '#5865f2'; w.style = 'blurple'; w.w = Math.min(w.w, a.width - 40); w.h = Math.min(w.h, a.height - 40); }
   Object.assign(w, extra);
   state.widgets.push(w); openWidget(w); save(); broadcast();
@@ -159,7 +163,9 @@ function trayMenu() {
   if (!tray) return;
   tray.setContextMenu(Menu.buildFromTemplate([
     { label:'Open control panel', click:openPanel },
-    { label:'Show all widgets', click:() => { hotkeys.forgetHidden(); if (desk.resting()) return desk.wake(); wins.forEach(w => { w.restore(); w.show(); w.moveTop(); }); } },
+    { label:'Show all widgets', click:() => { hotkeys.forgetHidden(); desk.front(); } },
+    { label:'My widgets', enabled:!!state.widgets.length, submenu:state.widgets.map(w => ({ label:String(w.data.title || TITLES[w.type] || w.type).replace(/&/g, '&&'), submenu:[{ label:'Show me', click:() => ACT.find(w.id) }, { label:'Remove', click:() => removeWidget(w.id) }] })) },
+    { label:'Undo remove', enabled:!!state.removed?.length, click:() => ACT.undo() },
     { label:desk.resting() ? 'Bring my widgets back' : 'Rest widgets now (frees memory)', click:() => desk.resting() ? desk.wake() : desk.ACTIONS.restNow() },
     { label:'Quick Launch', click:quickLaunch },
     { label:'Switch layout', enabled:!!state.layouts?.length, submenu:(state.layouts || []).map(l => ({ label:l.name.replace(/&/g, '&&'), type:'radio', checked:l.id === state.activeLayout, click:() => studio.applyLayout(l.id) })) },
@@ -181,16 +187,35 @@ function openAt(page, id) { panelAt = [page, id]; openPanel(); panel.webContents
 ipcMain.on('panelAt', (e, page, id) => openAt(String(page), id)); ipcMain.handle('panelWhere', () => { const w = panelAt; panelAt = null; return w; });
 // change some of a widget's own settings from the control panel; the widget redraws itself
 ipcMain.on('patch', (e, id, p) => { const w = find(id); if (!w || !p || typeof p !== 'object') return; for (const [k, v] of Object.entries(p)) if (/^[a-z]\w{0,20}$/i.test(k)) v == null ? delete w.data[k] : w.data[k] = v; save(); wins.get(id)?.webContents.send('patch', p); broadcast(); });
-async function removeWidget(id, from) {
-  const w = find(id); if (!w) return;
-  if (Object.keys(w.data).length) {
-    const r = await dialog.showMessageBox(from, { type:'question', buttons:['Cancel','Remove'], defaultId:0, cancelId:0,
-      message:'Remove this widget?', detail:'Its notes, tasks or shortcuts will be deleted. Your actual files are not touched.' });
-    if (r.response !== 1) return;
-  }
-  state.widgets = state.widgets.filter(x => x.id !== id);
-  wins.get(id)?.destroy(); save(); broadcast();
+const TITLES = { dock:'Dock', custom:'My design', weather:'Weather', calendar:'Calendar', search:'Search', quick:'Quick Actions', battery:'Battery', favorites:'Favorites', gallery:'Slideshow', lofi:'Lofi Radio', discord:'Discord', applemusic:'Apple Music', ytmusic:'YouTube Music', rune:'RuneLite', wiki:'RuneScape Wiki', claude:'Claude', web:'Web', launcher:'Launcher', spotify:'Spotify', clock:'Clock', folder:'Folder', todo:'To-do', notes:'Notes', system:'System', countdown:'Countdown', photo:'Photo' };
+// asks first only when something the person made would go with it; anything can be brought back with Undo
+async function removeWidget(id) {
+  const w = find(id); if (!w) return; const d = w.data, made = d.text?.trim() || d.tasks?.length || d.items?.length || d.folders?.some(f => f.id !== 'fav' || f.items?.length) || d.space;
+  if (made) { const r = await dialog.showMessageBox({ type:'question', buttons:['Keep it','Remove'], defaultId:1, cancelId:0, noLink:true, title:'Lumipine', message:`Remove ${d.title || TITLES[w.type]}?`, detail:'Your actual files and games are not touched, and you can bring it back with Undo remove.' }); if (r.response !== 1) return; }
+  if (!find(id)) return; if (dockin.on() && w.type === 'launcher') dockin.leave(); state.widgets = state.widgets.filter(x => x.id !== id); state.removed = [...(state.removed || []), JSON.parse(JSON.stringify(w))].slice(-10); wins.get(id)?.destroy(); save(); broadcast(); trayMenu();
 }
+const ACT = {
+  find:id => { const w = find(id); if (!w) return; if (desk.resting()) desk.wake(); desk.settle(w, true); const win = wins.get(id); if (!win) return openWidget(w); win.showInactive(); win.moveTop(); win.webContents.send('flash'); },
+  front:() => { hotkeys.forgetHidden(); desk.front(); }, tidy:() => { desk.ACTIONS.arrange({ how:'sides' }); desk.front(); },
+  undo:() => { const w = state.removed?.pop(); if (!w) return; if (state.widgets.some(x => x.id === w.id)) w.id = 'w' + Date.now().toString(36); state.widgets.push(w); openWidget(w); save(); broadcast(); trayMenu(); },
+  clear:() => { state.removed = [...(state.removed || []), ...state.widgets].slice(-10); state.widgets = []; dockin.leave(); wins.forEach(w => w.destroy()); save(); broadcast(); trayMenu(); }
+};
+ipcMain.on('widgetDo', (e, id, what) => { if (Object.hasOwn(ACT, what)) ACT[what](id); });
+// moving: the page says when a drag starts and ends, and the window follows the pointer in between
+let grabbed = null; const letGo = () => { const g = grabbed; if (!g) return; grabbed = null; clearInterval(g.timer); if (g.win.isDestroyed()) return; const w = find(g.id); if (w && g.far) desk.moved(w, g.win); };
+ipcMain.on('grab', (e, id) => {
+  letGo(); const w = find(id), win = wins.get(id); if (!w || !win || win.full || state.locked || w.type === 'dock') return; const c = screen.getCursorScreenPoint(), b = win.getBounds(), size = win.before ? { width:b.width, height:b.height } : { width:w.w, height:w.h };
+  const g = grabbed = { id, win, far:false, at:'' }; g.timer = setInterval(() => { if (win.isDestroyed()) return letGo(); const p = screen.getCursorScreenPoint(), x = b.x + p.x - c.x, y = b.y + p.y - c.y; if (g.at === x + ',' + y) return; g.at = x + ',' + y; if (x !== b.x || y !== b.y) g.far = true; win.setBounds({ x, y, ...size }); }, 8);
+});
+ipcMain.on('letGo', letGo);
+ipcMain.on('widgetMenu', (e, id) => {
+  const w = find(id), win = wins.get(id); if (!w || !win) return; const pinned = win.isAlwaysOnTop() && !layer.up(), size = (a, b) => () => { w.w = a; w.h = b; win.setBounds({ x:w.x, y:w.y, width:a, height:b }); save(); }, base = SIZES[w.type], page = { clock:'clocks', custom:'wstudio', launcher:'fstudio', dock:'dock' }[w.type];
+  Menu.buildFromTemplate([
+    { label:'Remove this widget', click:() => removeWidget(id) }, { type:'separator' },
+    { label:w.type === 'clock' ? 'Change clock face…' : 'Customize…', click:() => page ? openAt(page, id) : openAt('mine', id) }, { label:'Change color…', click:() => { pickFor = id; openPanel(); panel.webContents.send('pickColor'); } },
+    ...(w.type === 'dock' ? [] : [{ label:'Size', submenu:[['Small', .75], ['Normal', 1], ['Large', 1.35], ['Extra large', 1.8]].map(([n, z]) => ({ label:n, click:size(Math.round(Math.max(200, base[0] * z)), Math.round(Math.max(130, base[1] * z))) })) }, { label:'Keep on top of other windows', type:'checkbox', checked:!!w.pin, click:m => { w.pin = m.checked || undefined; win.stay = !!w.pin; win.setAlwaysOnTop(!!w.pin || state.onTop); save(); } }, { label:'Lock all widgets in place', type:'checkbox', checked:!!state.locked, click:m => { state.locked = m.checked; save(); broadcast(); } }]),
+    { type:'separator' }, { label:'Bring all widgets to the front', click:ACT.front }, { label:'Add another widget…', click:() => openAt('add') }, { label:'Undo remove', enabled:!!state.removed?.length, click:ACT.undo } ]).popup({ window:win });
+});
 
 ipcMain.handle('get', () => state);
 // ---- themes and the one-click layout ----
@@ -204,10 +229,10 @@ function setPreset(name) {
   if (name in THEME_ACCENT) {
     state.classic ||= { theme:structuredClone(state.theme), own:Object.fromEntries(state.widgets.map(w => [w.id, { color:w.color, style:w.style, look:w.data.look }])) };
     Object.assign(state.theme, { preset:name, accent:THEME_ACCENT[name], style:'glass', shape:'rounded', opacity:0.8, radius:30, bg:'' });
-    for (const w of state.widgets) { delete w.color; delete w.style; if (['spotify','applemusic'].includes(w.type) && w.data.look !== 'dream') { w.data.look = 'dream'; w.h = Math.round(w.w * 246 / 392); } }
+    for (const w of state.widgets) { delete w.color; delete w.style; if (['spotify','applemusic','ytmusic'].includes(w.type) && w.data.look !== 'dream') { w.data.look = 'dream'; w.h = Math.round(w.w * 246 / 392); } }
   } else if (state.classic) {
     state.theme = state.classic.theme;
-    for (const w of state.widgets) { const o = state.classic.own[w.id]; if (!o) { if (w.data.look === 'dream') delete w.data.look; continue; } Object.assign(w, { color:o.color, style:o.style }); if (['spotify','applemusic'].includes(w.type)) w.data.look = o.look; }
+    for (const w of state.widgets) { const o = state.classic.own[w.id]; if (!o) { if (w.data.look === 'dream') delete w.data.look; continue; } Object.assign(w, { color:o.color, style:o.style }); if (['spotify','applemusic','ytmusic'].includes(w.type)) w.data.look = o.look; }
     delete state.classic;
   } else delete state.theme.preset;
   save();
@@ -224,7 +249,7 @@ ipcMain.on('arrange', () => {
     let item = state.widgets.find(z => !used.has(z.id) && (z.type === type || (type === 'spotify' && z.type === 'applemusic')));
     if (!item) { item = { id:'w' + Date.now().toString(36) + i, type, data:type === 'favorites' ? { items:firstItems() } : {} }; state.widgets.push(item); }
     used.add(item.id);
-    if (['spotify','applemusic'].includes(item.type)) item.data.look = 'dream';
+    if (['spotify','applemusic','ytmusic'].includes(item.type)) item.data.look = 'dream';
     if (type === 'clock' || type === 'system') delete item.shape;
     Object.assign(item, { x:Math.round(left + x * k), y:Math.round(top + y * k), w:Math.round(w * k), h:Math.round(h * k) });
   });
@@ -276,7 +301,7 @@ ipcMain.on('voiceType', () => {
   execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', `Add-Type -Name K -Namespace N -MemberDefinition '[DllImport("user32.dll")] public static extern void keybd_event(byte k, byte s, int f, int e);'; [N.K]::keybd_event(0x5B,0,0,0); [N.K]::keybd_event(0x48,0,0,0); [N.K]::keybd_event(0x48,0,2,0); [N.K]::keybd_event(0x5B,0,2,0)`], { windowsHide:true }, () => {});
 });
 ipcMain.on('add', (e, type) => addWidget(type));
-ipcMain.on('remove', (e, id) => removeWidget(id, BrowserWindow.fromWebContents(e.sender)));
+ipcMain.on('remove', (e, id) => removeWidget(id));
 ipcMain.on('panel', openPanel);
 ipcMain.on('pickColor', (e, id) => { pickFor = id; openPanel(); panel.webContents.send('pickColor'); });
 ipcMain.handle('pickTarget', () => { const id = pickFor; pickFor = null; return id; });
@@ -288,7 +313,7 @@ ipcMain.on('update', (e, id, patch) => {
   save(); broadcast();
 });
 ipcMain.on('resize', (e, id, width, height) => {
-  const w = find(id), win = wins.get(id); if (!w || !win || win.full || state.locked) return;
+  const w = find(id), win = wins.get(id); if (!w || !win || win.full || state.locked) return; delete win.before;
   w.w = Math.round(Math.min(1600, Math.max(200, width))); w.h = Math.round(Math.min(1100, Math.max(130, height)));
   win.setBounds({ x:w.x, y:w.y, width:w.w, height:w.h }); save();
 });
@@ -403,14 +428,22 @@ ipcMain.on('workshopOpen', async (e, appid, item, action) => {
 });
 const OTHER = { 'GOG Galaxy':'goggalaxy://', 'Ubisoft Connect':'uplay://', 'EA app':'origin2://', 'Battle.net':'battlenet://' };
 // each store: its own app, and the pages of it that can be opened directly
-const STORE = { steam:{ link:'steam://', open:'steam://open/games', apps:'steamwebhelper,steam', acts:{ store:'steam://store', library:'steam://open/games', downloads:'steam://open/downloads', friends:'steam://open/friends', settings:'steam://open/settings', big:'steam://open/bigpicture', page:'steam://nav/games/details/#', shop:'steam://store/#', uninstall:'steam://uninstall/#', verify:'steam://validate/#', props:'steam://gameproperties/#', hub:'steam://url/GameHub/#', achievements:'steam://url/SteamIDAchievementsPage/#' } },
+const STORE = { steam:{ link:'steam://', open:'steam://open/games', apps:'steamwebhelper,steam', acts:{ store:'steam://store', library:'steam://open/games', downloads:'steam://open/downloads', friends:'steam://open/friends', settings:'steam://open/settings', big:'steam://open/bigpicture', page:'steam://nav/games/details/#', shop:'steam://store/#', uninstall:'steam://uninstall/#', verify:'steam://validate/#', props:'steam://gameproperties/#', hub:'steam://url/GameHub/#', achievements:'steam://url/SteamIDAchievementsPage/#', community:'steam://url/CommunityHome/', market:'steam://openurl/https://steamcommunity.com/market/', profile:'steam://url/SteamIDMyProfile' } },
   epic:{ link:'com.epicgames.launcher://', open:'com.epicgames.launcher://store/library', apps:'EpicGamesLauncher', acts:{ store:'com.epicgames.launcher://store', library:'com.epicgames.launcher://store/library' } }, gog:{ link:'goggalaxy://', open:'goggalaxy://', apps:'GalaxyClient', acts:{} }, ubi:{ link:'uplay://', open:'uplay://', apps:'upc,UbisoftConnect', acts:{} }, ea:{ link:'origin2://', open:'origin2://', apps:'EADesktop', acts:{} }, bnet:{ link:'battlenet://', open:'battlenet://', apps:'Battle.net', acts:{} } };
 const storeHas = k => !!app.getApplicationNameForProtocol(STORE[k].link);
 ipcMain.handle('stores', () => Object.keys(STORE).filter(storeHas));
 ipcMain.handle('storeAct', async (e, k, act, gameId) => { const s = Object.hasOwn(STORE, k) && STORE[k]; if (!s) return ''; if (!storeHas(k)) return 'missing'; let link = act === 'open' ? s.open : Object.hasOwn(s.acts, act) ? s.acts[act] : null; if (!link) return ''; if (link.includes('#')) { if (!/^\d+$/.test(gameId)) return ''; link = link.replace('#', gameId); } await shell.openExternal(link); return ''; });
 // the store's real window, laid right over the launcher widget
-ipcMain.handle('storeHere', async (e, k) => { const s = Object.hasOwn(STORE, k) && STORE[k], win = BrowserWindow.fromWebContents(e.sender); if (!s || !win) return ''; if (!storeHas(k)) return 'missing'; await shell.openExternal(s.open); if (process.platform !== 'win32') return '';
-  const r = screen.dipToScreenRect(win, win.getBounds()); spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', path.join(__dirname, 'client.ps1'), '-Names', s.apps, '-X', String(r.x), '-Y', String(r.y), '-W', String(Math.max(r.width, 1010)), '-H', String(Math.max(r.height, 600))], { windowsHide:true, stdio:'ignore' }).on('error', () => {}); return ''; });
+// a store's own signed-in program, held inside the launcher's page
+const ROOM = { steam:[1010,600], epic:[1000,620], gog:[1000,620], ubi:[1000,620], ea:[1000,640], bnet:[960,620] };
+ipcMain.handle('dockShow', async (e, k, act, rect) => {
+  const s = Object.hasOwn(STORE, k) && STORE[k], win = BrowserWindow.fromWebContents(e.sender), w = state.widgets.find(x => wins.get(x.id) === win); if (!s || !w || !(rect?.w > 0)) return ''; if (!storeHas(k)) return 'missing';
+  const link = Object.hasOwn(s.acts, act) && !s.acts[act].includes('#') ? s.acts[act] : s.open, need = ROOM[k]; let dw = Math.max(0, need[0] - rect.w), dh = Math.max(0, need[1] - rect.h);
+  if ((dw || dh) && winapi.ok() && !win.full) { const b = win.getBounds(), a = screen.getDisplayMatching(b).workArea; win.before ||= { w:w.w, h:w.h }; const nw = Math.min(a.width, b.width + dw), nh = Math.min(a.height, b.height + dh); win.setBounds({ x:Math.max(a.x, Math.min(b.x, a.x + a.width - nw)), y:Math.max(a.y, Math.min(b.y, a.y + a.height - nh)), width:nw, height:nh }); rect = { ...rect, w:rect.w + nw - b.width, h:rect.h + nh - b.height }; }
+  return dockin.show({ win, key:k, apps:s.apps, link, rect });
+});
+ipcMain.on('dockMove', (e, rect) => { const win = BrowserWindow.fromWebContents(e.sender); if (win && ['x','y','w','h'].every(k => Number.isFinite(rect?.[k]))) dockin.move(win, rect); });
+ipcMain.on('dockLeave', e => { const win = BrowserWindow.fromWebContents(e.sender), w = state.widgets.find(x => wins.get(x.id) === win); if (!win) return; if (dockin.on()) dockin.leave(); if (win.before && w && !win.full) { const b = win.getBounds(); w.w = win.before.w; w.h = win.before.h; win.setBounds({ x:b.x, y:b.y, width:w.w, height:w.h }); save(); } delete win.before; });
 ipcMain.handle('launchers', () => Object.keys(OTHER).filter(n => app.getApplicationNameForProtocol(OTHER[n])));
 ipcMain.on('openLauncher', (e, n) => { const own = { steam:'steam://open/games', epic:'com.epicgames.launcher://store/library' }; if (Object.hasOwn(own, n)) shell.openExternal(own[n]); else if (Object.hasOwn(OTHER, n)) shell.openExternal(OTHER[n]); });
 ipcMain.handle('addons', () => {
@@ -492,7 +525,7 @@ ipcMain.handle('openMine', async (e, url) => {
     .on('error', () => shell.openExternal(href));
   return '';
 });
-ipcMain.on('pin', (e, id, on) => { wins.get(id)?.setAlwaysOnTop(!!on || state.onTop); });
+ipcMain.on('pin', (e, id, on) => { const w = wins.get(id); if (!w) return; w.stay = !!on || !!find(id)?.pin; w.setAlwaysOnTop(w.stay || state.onTop); });
 ipcMain.handle('fullscreen', (e, id, on) => {
   const w = find(id), win = wins.get(id); if (!w || !win) return false;
   if (on) {
@@ -553,6 +586,7 @@ else {
     ipcMain.handle('watch', async (e, action, p) => { if (!Object.hasOwn(catalog.ACTIONS, action)) return; try { return await catalog.ACTIONS[action](p && typeof p === 'object' ? p : {}); } catch (err) { if (!err.plain) console.error('watch', action, err); return { error:err.plain ? err.message : "That didn't work. Try again." }; } });
     runeplug.init({ data:app.getPath('userData') }); ipcMain.handle('runePlug', async (e, action, p) => { if (!Object.hasOwn(runeplug.ACTIONS, action)) return; try { return await runeplug.ACTIONS[action](p && typeof p === 'object' ? p : {}); } catch (err) { if (!err.plain) console.error('runelite', action, err); return { error:err.plain ? err.message : "That didn't work. Try again." }; } });
     ipcMain.handle('mods', async (e, action, p) => { if (!Object.hasOwn(modman.ACTIONS, action)) return; try { const r = await modman.ACTIONS[action](p && typeof p === 'object' ? p : {}, m => { if (!e.sender.isDestroyed()) e.sender.send('modWork', m); }); if (action === 'folderOf') { if (r) shell.openPath(r); return true; } return r; } catch (err) { if (!err.plain) console.error('mods', action, err); return { error:err.plain ? err.message : "That didn't work. Try again." }; } });
+    layer.init({ wins, get state() { return state; }, resting:desk.resting }); dockin.init({ up:layer.up });
     state.widgets.forEach(openWidget); overlay(); openPanel();
     tray = new Tray(nativeImage.createFromPath(path.join(__dirname,'icon-small.png')).resize({ width:32, height:32, quality:'best' }));
     tray.setToolTip('Lumipine');
@@ -568,5 +602,5 @@ else {
     const run = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run';
     execFile('reg', ['query', run, '/v', 'NebulaDeck'], { windowsHide:true }, err => { if (err) return; app.setLoginItemSettings({ openAtLogin:true }); execFile('reg', ['delete', run, '/v', 'NebulaDeck', '/f'], { windowsHide:true }, () => {}); });
   });
-  app.on('before-quit', () => { quitting = true; hotkeys.stop(); spotify.stop(); if (state) writeNow(); });
+  app.on('before-quit', () => { quitting = true; layer.stop(); dockin.leave(); hotkeys.stop(); spotify.stop(); if (state) writeNow(); });
 }

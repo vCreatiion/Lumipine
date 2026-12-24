@@ -14,4 +14,5 @@ jobs:
         with:
           node-version: 24
       - run: npm ci && npm i --no-save playwright-core
+      - run: node wintest/real.js
       - run: node wintest/look.js

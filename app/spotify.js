@@ -39,6 +39,6 @@ function player(appName) {
   });
   return { send, stop: () => stop() };
 }
-const players = { spotify: player('Spotify'), applemusic: player('AppleMusic') };
+const players = { spotify: player('Spotify'), applemusic: player('AppleMusic'), ytmusic: player('YTMusic') };
 exports.send = (kind, cmd, value) => (players[kind] || players.spotify).send(cmd, value);
 exports.stop = () => Object.values(players).forEach(p => p.stop());

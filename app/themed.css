@@ -13,7 +13,7 @@ body.mock #title,body.mock #badge{display:none}
 body.mock .tools{transform:scale(.78);transform-origin:100% 0}
 body.mock main{padding:0;gap:0;align-items:center;justify-content:center;overflow:hidden}
 .stage{position:relative;flex:none;overflow:hidden}
-.stage button{-webkit-app-region:no-drag}
+.stage button{}
 
 /* clock: a glass ring floating on the desktop */
 body.mock.clockface #card{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none}
@@ -48,7 +48,7 @@ body[data-preset=sakura] .stage.weather .orb{background:radial-gradient(circle a
 .temp{font-size:72px;font-weight:600;line-height:1.05} .temp small{font-size:40px;margin-left:2px;font-weight:400}
 .words{font-size:23px;margin:2px 0 12px}
 .place{display:flex;align-items:center;gap:7px;background:none;height:auto;padding:0;font-size:19px} .place svg{width:20px;height:20px;fill:currentColor} .place:hover{background:none;color:var(--accent)}
-.cityform{position:absolute;left:214px;right:20px;bottom:14px;display:flex;gap:6px} .cityform[hidden]{display:none} .cityform .field{flex:1;min-width:0;height:34px;font-size:14px;-webkit-app-region:no-drag} .cityform select{background:#111a22;color:inherit;border:0;border-radius:8px;-webkit-app-region:no-drag}
+.cityform{position:absolute;left:214px;right:20px;bottom:14px;display:flex;gap:6px} .cityform[hidden]{display:none} .cityform .field{flex:1;min-width:0;height:34px;font-size:14px;} .cityform select{background:#111a22;color:inherit;border:0;border-radius:8px;}
 
 /* system */
 .dials{display:flex;justify-content:center;gap:28px;padding-top:24px}
@@ -82,7 +82,7 @@ body[data-look=dream] .vol{position:absolute;left:34px;right:34px;bottom:12px;di
 .stage.search{display:flex;align-items:center;gap:18px;padding:0 22px}
 .stage.search .round{width:64px;height:64px;border-radius:50%;flex:none;display:grid;place-items:center;background:rgba(0,0,0,.25)} .stage.search .mic{border:1.5px solid rgba(var(--rim,200,200,255),.5)}
 .stage.search svg{width:36px;height:36px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
-.stage.search input{flex:1;min-width:0;background:none;border:0;outline:0;color:inherit;font-size:27px;font-family:inherit;-webkit-app-region:no-drag}
+.stage.search input{flex:1;min-width:0;background:none;border:0;outline:0;color:inherit;font-size:27px;font-family:inherit;}
 
 /* quick actions */
 .qhead{display:flex;justify-content:space-between;align-items:center;padding:22px 26px 14px;font-size:22px} .qhead button{background:none;width:34px;height:34px;padding:2px}

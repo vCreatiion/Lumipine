@@ -1,5 +1,5 @@
 # Helper for the music widgets. Reads one command per line, answers with one line of JSON.
-param([ValidateSet('Spotify','AppleMusic')][string]$App = 'Spotify', [switch]$CompileOnly)
+param([ValidateSet('Spotify','AppleMusic','YTMusic')][string]$App = 'Spotify', [switch]$CompileOnly)
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = New-Object Text.UTF8Encoding $false
 
@@ -74,7 +74,12 @@ while ($null -ne ($line = [Console]::In.ReadLine())) {
   $reply = @{ running = $false }
   try {
     $cmd, $value = $line.Split(' ')
-    $s = $manager.GetSessions() | Where-Object { $_.SourceAppUserModelId -match $App } | Select-Object -First 1
+    if ($App -eq 'YTMusic') {
+      # its own app or this widget first, then whichever browser is playing
+      $all = @($manager.GetSessions()); $s = $all | Where-Object { $_.SourceAppUserModelId -match 'youtube.?music|ytmdesktop|cinhimbnkkaeohfgghhklpknlkffjgod|Lumipine' } | Select-Object -First 1
+      if (-not $s) { $web = @($all | Where-Object { $_.SourceAppUserModelId -match 'chrome|edge|opera|firefox|308046B0AF4A39CB|brave|vivaldi|arc|zen' }); $s = $web | Where-Object { $_.GetPlaybackInfo().PlaybackStatus.ToString() -eq 'Playing' } | Select-Object -First 1; if (-not $s) { $s = $web | Select-Object -First 1 } }
+      $exe = 'chrome'; if ($s) { $exe = switch -Regex ($s.SourceAppUserModelId) { 'Lumipine' { 'Lumipine'; break } 'ytmdesktop' { 'youtube-music-desktop-app'; break } 'edge' { 'msedge'; break } 'opera' { 'opera'; break } 'firefox|308046B0AF4A39CB' { 'firefox'; break } 'brave' { 'brave'; break } 'vivaldi' { 'vivaldi'; break } 'zen' { 'zen'; break } 'arc' { 'arc'; break } default { 'chrome' } } }
+    } else { $exe = $App; $s = $manager.GetSessions() | Where-Object { $_.SourceAppUserModelId -match $App } | Select-Object -First 1 }
     if ($s) {
       if ($cmd -eq 'toggle') { $null = Await ($s.TryTogglePlayPauseAsync()) ([bool]) }
       if ($cmd -eq 'next')   { $null = Await ($s.TrySkipNextAsync()) ([bool]) }
@@ -99,7 +104,7 @@ while ($null -ne ($line = [Console]::In.ReadLine())) {
       $reply = @{ running = $true; key = $key; title = $p.Title; artist = $artist
         playing = $playing
         position = $position; duration = $time.EndTime.TotalSeconds; volume = -1 }
-      try { $reply.volume = [SpotifyVolume]::Run($set, $App) } catch {}
+      try { $reply.volume = [SpotifyVolume]::Run($set, $exe) } catch {}
       # the cover can arrive a moment after the title, so read it a few times per song
       if ($key -ne $lastKey) { $lastKey = $key; $artTries = 10 }
       if ($artTries -gt 0 -and $p.Thumbnail) { $artTries--; try { $reply.art = Get-Art $p.Thumbnail; $artTries = [Math]::Min($artTries, 2) } catch { $reply.artError = "$($_.Exception.Message)" } }

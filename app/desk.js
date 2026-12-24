@@ -60,7 +60,7 @@ async function packAdd(win) {
   const id = uid('k'), to = path.join(dir('iconpacks'), id); fs.mkdirSync(to); for (const f of files) fs.copyFileSync(f, path.join(to, path.basename(f))); (S().packs ||= []).push({ id, name:path.basename(from).slice(0, 40), count:files.length }); S().pack = id; const names = (await D.lib()).filter(x => x.installed !== false).map(x => x.name), hits = names.filter(n => packIcon(n)).length; D.reload(); return done(`Added ${files.length} icon${files.length === 1 ? '' : 's'}.` + (names.length ? ` ${hits} of your ${names.length} programs and games matched by name.` : ''));
 }
 // ---------- resting: everything closes while a game or program runs, so it isn't using memory ----------
-let resting = false, watch = null, soon = null; const kept = new Set(), restSet = () => ({ when:'all', back:true, ...S().rest });
+let resting = false, watch = null, soon = null; const kept = new Set(), restSet = () => ({ when:'games', back:true, ...S().rest });
 const reg = (...a) => new Promise(ok => execFile('reg', a, { windowsHide:true }, (e, out) => ok(e ? '' : out))), alive = exe => new Promise(ok => execFile('tasklist', ['/FI', `IMAGENAME eq ${exe}`, '/NH', '/FO', 'CSV'], { windowsHide:true }, (e, out) => ok(!e && out.toLowerCase().includes(exe.toLowerCase()))));
 function rest(info = {}) {   // info: { game, exe, steam, child }
   const r = restSet(); if (!info.now && (r.when === 'off' || (r.when === 'games' && !info.game))) return; clearTimeout(soon); clearInterval(watch); soon = setTimeout(() => {
@@ -70,9 +70,10 @@ function rest(info = {}) {   // info: { game, exe, steam, child }
 }
 function follow({ exe, steam, child }) {
   if (!restSet().back) return; const from = Date.now(); let ran = 0; const over = () => { clearInterval(watch); if (resting) wake(); };
-  if (child) return child.once('exit', () => Date.now() - from > 20000 && over()); if (process.platform !== 'win32' || (!steam && !exe)) return;
-  watch = setInterval(async () => { const on = steam ? /RunningAppID\s+REG_DWORD\s+0x(?!0\b)/i.test(await reg('query', 'HKCU\\Software\\Valve\\Steam', '/v', 'RunningAppID')) : await alive(exe); if (on) ran ||= Date.now(); else if (ran && Date.now() - ran > 30000) over(); else if (ran) ran = 0; if (!ran && Date.now() - from > 20 * 6e4) clearInterval(watch); }, 8000);
+  if (child) return child.once('exit', () => Date.now() - from > 20000 && over()); if (process.platform !== 'win32' || (!steam && !exe)) return void (watch = setTimeout(over, 3 * 6e4));
+  watch = setInterval(async () => { const on = steam ? /RunningAppID\s+REG_DWORD\s+0x(?!0\b)/i.test(await reg('query', 'HKCU\\Software\\Valve\\Steam', '/v', 'RunningAppID')) : await alive(exe); if (on) ran ||= Date.now(); else if (ran && Date.now() - ran > 30000) over(); else if (ran) ran = 0; if (!ran && Date.now() - from > 3 * 6e4) over(); }, 8000);
 }
+function front() { if (resting) return wake(); for (const w of D.wins.values()) { if (w.isDestroyed()) continue; if (w.isMinimized()) w.restore(); w.showInactive(); w.moveTop(); } }
 function wake() { clearTimeout(soon); clearInterval(watch); if (!resting) return; resting = false; kept.clear(); for (const w of S().widgets) { const win = D.wins.get(w.id); win ? win.showInactive() : D.open(w); } D.overlay(); D.tray(); }
 // ---------- performance ----------
 let battery = false; const perfSet = () => ({ level:'balanced', battery:true, ...S().perf });
@@ -88,5 +89,5 @@ const ACTIONS = {
   packAdd:(_, win) => packAdd(win), packUse:id => { S().pack = id || ''; D.reload(); return done(); }, packDelete:id => { if (!(S().packs || []).some(x => x.id === id)) return; S().packs = S().packs.filter(x => x.id !== id); if (S().pack === id) S().pack = ''; packNow = null; fs.rmSync(path.join(dir('iconpacks'), id), { recursive:true, force:true }); D.reload(); return done(); }, packPeek:id => { try { const d = path.join(dir('iconpacks'), id); if (!(S().packs || []).some(x => x.id === id)) return []; return fs.readdirSync(d).slice(0, 6).map(f => path.join(d, f)); } catch { return []; } }, iconStyle:k => { S().iconStyle = /^[a-z]{0,12}$/.test(k) ? k : ''; return done(); },
   restSet:p => { S().rest = { ...restSet(), ...(['all','games','off'].includes(p.when) ? { when:p.when } : {}), ...('back' in p ? { back:!!p.back } : {}) }; return done(); }, restNow:() => rest({ now:true }), wake
 };
-module.exports = { ACTIONS, settle, moved, dockBounds, packIcon, rest, wake, follow, resting:() => resting, fresh:() => { resting = false; kept.clear(); clearInterval(watch); },
+module.exports = { ACTIONS, settle, moved, dockBounds, packIcon, rest, wake, front, follow, resting:() => resting, fresh:() => { resting = false; kept.clear(); clearInterval(watch); },
   init(deps) { D = deps; try { battery = powerMonitor.isOnBatteryPower(); } catch {} powerMonitor.on('on-battery', () => { battery = true; eco(); }); powerMonitor.on('on-ac', () => { battery = false; eco(); }); eco(); for (const e of ['display-added','display-removed','display-metrics-changed']) screen.on(e, displaysChanged); setInterval(() => { const s = S().walls; if (s?.every && !resting && Date.now() - (s.at || 0) > s.every * 6e4) wallNext().catch(() => {}); }, 30000); } };
