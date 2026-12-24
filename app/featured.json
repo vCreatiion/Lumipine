@@ -1,0 +1,1131 @@
+[
+ {
+  "kind": "theme",
+  "name": "Rival Storm",
+  "author": "Lumipine",
+  "about": "Two sword fighters, two storms, one moon.",
+  "data": {
+   "style": "clash",
+   "accent": "#1ea2ff",
+   "accent2": "#ff2b3a",
+   "shape": "soft",
+   "radius": 24,
+   "opacity": 0.84,
+   "fx": {
+    "particles": "embers",
+    "amount": 0.6,
+    "speed": 1.1
+   },
+   "folder": {
+    "skin": "cobalt",
+    "color": "#1ea2ff",
+    "effect": "glow",
+    "anim": "pulse"
+   }
+  }
+ },
+ {
+  "kind": "theme",
+  "name": "Midnight Keep",
+  "author": "Lumipine",
+  "about": "A haunted castle in the mist, with a few windows still lit.",
+  "data": {
+   "style": "castle",
+   "accent": "#6fd6df",
+   "shape": "rounded",
+   "radius": 20,
+   "opacity": 0.86,
+   "fx": {
+    "particles": "fireflies",
+    "amount": 0.5,
+    "speed": 0.7,
+    "border": "glow"
+   },
+   "folder": {
+    "skin": "nightpeaks",
+    "color": "#6fd6df",
+    "effect": "glow",
+    "anim": "open"
+   }
+  }
+ },
+ {
+  "kind": "theme",
+  "name": "Emerald Forest",
+  "author": "Lumipine",
+  "data": {
+   "style": "forest",
+   "accent": "#4ade80",
+   "radius": 20,
+   "shape": "rounded",
+   "opacity": 0.9,
+   "fx": {
+    "particles": "leaves",
+    "border": "glow",
+    "motion": "none"
+   },
+   "folder": {
+    "skin": "pineforest",
+    "color": "#4ade80",
+    "anim": "open"
+   }
+  }
+ },
+ {
+  "kind": "theme",
+  "name": "Aurora Nights",
+  "author": "Lumipine",
+  "data": {
+   "style": "aurora",
+   "accent": "#5ff5c0",
+   "radius": 26,
+   "shape": "soft",
+   "opacity": 0.9,
+   "fx": {
+    "particles": "stars",
+    "border": "comet",
+    "motion": "none"
+   },
+   "folder": {
+    "skin": "nightpeaks",
+    "color": "#5ff5c0",
+    "anim": "open"
+   }
+  }
+ },
+ {
+  "kind": "theme",
+  "name": "Coral Reef",
+  "author": "Lumipine",
+  "data": {
+   "style": "ocean",
+   "accent": "#4fd8ff",
+   "radius": 30,
+   "shape": "soft",
+   "opacity": 0.9,
+   "fx": {
+    "particles": "bubbles",
+    "border": "none",
+    "motion": "float"
+   },
+   "folder": {
+    "skin": "bubbles",
+    "color": "#4fd8ff",
+    "anim": "open"
+   }
+  }
+ },
+ {
+  "kind": "theme",
+  "name": "Golden Hour",
+  "author": "Lumipine",
+  "data": {
+   "style": "sunset",
+   "accent": "#ffa24d",
+   "radius": 22,
+   "shape": "rounded",
+   "opacity": 0.9,
+   "fx": {
+    "particles": "embers",
+    "border": "glow",
+    "motion": "none"
+   },
+   "folder": {
+    "skin": "sunset",
+    "color": "#ffa24d",
+    "anim": "open"
+   }
+  }
+ },
+ {
+  "kind": "theme",
+  "name": "Neon District",
+  "author": "Lumipine",
+  "data": {
+   "style": "neon",
+   "accent": "#ff3d9a",
+   "radius": 8,
+   "shape": "cut",
+   "opacity": 0.9,
+   "fx": {
+    "particles": "rain",
+    "border": "comet",
+    "motion": "none"
+   },
+   "folder": {
+    "skin": "redfire",
+    "color": "#ff3d9a",
+    "anim": "open"
+   }
+  }
+ },
+ {
+  "kind": "theme",
+  "name": "Retro Wave",
+  "author": "Lumipine",
+  "data": {
+   "style": "synthwave",
+   "accent": "#ff5fb0",
+   "radius": 14,
+   "shape": "rounded",
+   "opacity": 0.9,
+   "fx": {
+    "particles": "orbs",
+    "border": "pulse",
+    "motion": "none"
+   },
+   "folder": {
+    "skin": "violetsmoke",
+    "color": "#ff5fb0",
+    "anim": "open"
+   }
+  }
+ },
+ {
+  "kind": "theme",
+  "name": "Deep Space",
+  "author": "Lumipine",
+  "data": {
+   "style": "galaxy",
+   "accent": "#b28cff",
+   "radius": 24,
+   "shape": "rounded",
+   "opacity": 0.9,
+   "fx": {
+    "particles": "stars",
+    "border": "none",
+    "motion": "shimmer"
+   },
+   "folder": {
+    "skin": "space",
+    "color": "#b28cff",
+    "anim": "open"
+   }
+  }
+ },
+ {
+  "kind": "theme",
+  "name": "First Snow",
+  "author": "Lumipine",
+  "data": {
+   "style": "frost",
+   "accent": "#3f8ee8",
+   "radius": 28,
+   "shape": "soft",
+   "opacity": 0.9,
+   "fx": {
+    "particles": "snow",
+    "border": "none",
+    "motion": "none"
+   },
+   "folder": {
+    "skin": "icecrystal",
+    "color": "#3f8ee8",
+    "anim": "open"
+   }
+  }
+ },
+ {
+  "kind": "theme",
+  "name": "Moonlit Sea",
+  "author": "Lumipine",
+  "data": {
+   "style": "midnight",
+   "accent": "#9db8ff",
+   "radius": 18,
+   "shape": "rounded",
+   "opacity": 0.9,
+   "fx": {
+    "particles": "fireflies",
+    "border": "none",
+    "motion": "breathe"
+   },
+   "folder": {
+    "skin": "royal",
+    "color": "#9db8ff",
+    "anim": "open"
+   }
+  }
+ },
+ {
+  "kind": "theme",
+  "name": "Clear Sky",
+  "author": "Lumipine",
+  "data": {
+   "style": "light",
+   "accent": "#2f7df6",
+   "radius": 22,
+   "shape": "rounded",
+   "opacity": 0.9,
+   "fx": {
+    "particles": "none",
+    "border": "none",
+    "motion": "none"
+   },
+   "folder": {
+    "skin": "sky",
+    "color": "#2f7df6",
+    "anim": "open"
+   }
+  }
+ },
+ {
+  "kind": "theme",
+  "name": "Prism",
+  "author": "Lumipine",
+  "data": {
+   "style": "rgb",
+   "accent": "#5ce1ff",
+   "radius": 16,
+   "shape": "rounded",
+   "opacity": 0.9,
+   "fx": {
+    "particles": "orbs",
+    "border": "rainbow",
+    "motion": "none"
+   },
+   "folder": {
+    "skin": "rainbow",
+    "color": "#5ce1ff",
+    "anim": "open"
+   }
+  }
+ },
+ {
+  "kind": "theme",
+  "name": "Nebula",
+  "author": "Lumipine",
+  "data": {
+   "style": "glass",
+   "accent": "#a06bff",
+   "radius": 20,
+   "shape": "rounded",
+   "opacity": 0.9,
+   "fx": {
+    "particles": "stars",
+    "border": "glow",
+    "motion": "none"
+   },
+   "folder": {
+    "skin": "violet",
+    "color": "#a06bff",
+    "anim": "open"
+   }
+  }
+ },
+ {
+  "kind": "theme",
+  "name": "Blurple Haze",
+  "author": "Lumipine",
+  "data": {
+   "style": "blurple",
+   "accent": "#7f8cff",
+   "radius": 24,
+   "shape": "leaf",
+   "opacity": 0.9,
+   "fx": {
+    "particles": "orbs",
+    "border": "none",
+    "motion": "float"
+   },
+   "folder": {
+    "skin": "lavender",
+    "color": "#7f8cff",
+    "anim": "open"
+   }
+  }
+ },
+ {
+  "kind": "theme",
+  "name": "Plain and Simple",
+  "author": "Lumipine",
+  "data": {
+   "style": "solid",
+   "accent": "#7c9cff",
+   "radius": 14,
+   "shape": "rounded",
+   "opacity": 1,
+   "fx": {
+    "particles": "none",
+    "border": "none",
+    "motion": "none"
+   },
+   "folder": {
+    "skin": "steel",
+    "color": "#7c9cff",
+    "anim": "open"
+   }
+  }
+ },
+ {
+  "kind": "widget",
+  "name": "Big clock",
+  "author": "Lumipine",
+  "data": {
+   "w": 360,
+   "h": 190,
+   "bg": "theme",
+   "blocks": [
+    {
+     "type": "time",
+     "x": 20,
+     "y": 22,
+     "w": 320,
+     "h": 86,
+     "size": 80,
+     "weight": 300,
+     "align": "center",
+     "format": "12"
+    },
+    {
+     "type": "date",
+     "x": 20,
+     "y": 112,
+     "w": 320,
+     "h": 26,
+     "size": 18,
+     "align": "center",
+     "opacity": 0.8
+    },
+    {
+     "type": "bar",
+     "x": 60,
+     "y": 150,
+     "w": 240,
+     "h": 24,
+     "size": 11,
+     "source": "day",
+     "text": " "
+    }
+   ]
+  }
+ },
+ {
+  "kind": "widget",
+  "name": "Status strip",
+  "author": "Lumipine",
+  "data": {
+   "w": 520,
+   "h": 120,
+   "bg": "theme",
+   "blocks": [
+    {
+     "type": "ring",
+     "x": 18,
+     "y": 14,
+     "w": 92,
+     "h": 92,
+     "size": 17,
+     "source": "cpu",
+     "text": "CPU"
+    },
+    {
+     "type": "ring",
+     "x": 124,
+     "y": 14,
+     "w": 92,
+     "h": 92,
+     "size": 17,
+     "source": "ram",
+     "text": "Memory"
+    },
+    {
+     "type": "ring",
+     "x": 230,
+     "y": 14,
+     "w": 92,
+     "h": 92,
+     "size": 17,
+     "source": "battery",
+     "text": "Battery"
+    },
+    {
+     "type": "time",
+     "x": 340,
+     "y": 22,
+     "w": 164,
+     "h": 46,
+     "size": 40,
+     "weight": 600,
+     "align": "right",
+     "format": "12"
+    },
+    {
+     "type": "date",
+     "x": 340,
+     "y": 72,
+     "w": 164,
+     "h": 22,
+     "size": 14,
+     "align": "right",
+     "opacity": 0.75
+    }
+   ]
+  }
+ },
+ {
+  "kind": "widget",
+  "name": "Good day",
+  "author": "Lumipine",
+  "data": {
+   "w": 400,
+   "h": 230,
+   "bg": "theme",
+   "blocks": [
+    {
+     "type": "greeting",
+     "x": 24,
+     "y": 22,
+     "w": 350,
+     "h": 36,
+     "size": 27,
+     "weight": 700
+    },
+    {
+     "type": "date",
+     "x": 24,
+     "y": 60,
+     "w": 350,
+     "h": 22,
+     "size": 15,
+     "opacity": 0.75
+    },
+    {
+     "type": "weather",
+     "x": 24,
+     "y": 104,
+     "w": 130,
+     "h": 92,
+     "size": 48,
+     "weight": 300,
+     "align": "left"
+    },
+    {
+     "type": "note",
+     "x": 170,
+     "y": 104,
+     "w": 206,
+     "h": 102,
+     "size": 14,
+     "text": "What matters today?"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "widget",
+  "name": "Media keys",
+  "author": "Lumipine",
+  "data": {
+   "w": 330,
+   "h": 110,
+   "bg": "none",
+   "blocks": [
+    {
+     "type": "shape",
+     "x": 0,
+     "y": 0,
+     "w": 330,
+     "h": 110,
+     "fill": "soft",
+     "radius": 26
+    },
+    {
+     "type": "button",
+     "x": 34,
+     "y": 29,
+     "w": 52,
+     "h": 52,
+     "glyph": "prev",
+     "action": "prev",
+     "radius": 40,
+     "fill": "soft",
+     "size": 18
+    },
+    {
+     "type": "button",
+     "x": 130,
+     "y": 20,
+     "w": 70,
+     "h": 70,
+     "glyph": "play",
+     "action": "play",
+     "radius": 40,
+     "fill": "solid",
+     "size": 24
+    },
+    {
+     "type": "button",
+     "x": 244,
+     "y": 29,
+     "w": 52,
+     "h": 52,
+     "glyph": "next",
+     "action": "next",
+     "radius": 40,
+     "fill": "soft",
+     "size": 18
+    }
+   ]
+  }
+ },
+ {
+  "kind": "widget",
+  "name": "Year tracker",
+  "author": "Lumipine",
+  "data": {
+   "w": 380,
+   "h": 160,
+   "bg": "theme",
+   "blocks": [
+    {
+     "type": "text",
+     "x": 24,
+     "y": 20,
+     "w": 200,
+     "h": 24,
+     "size": 16,
+     "weight": 650,
+     "text": "Time flies"
+    },
+    {
+     "type": "bar",
+     "x": 24,
+     "y": 52,
+     "w": 332,
+     "h": 28,
+     "size": 13,
+     "source": "week",
+     "text": "This week"
+    },
+    {
+     "type": "bar",
+     "x": 24,
+     "y": 98,
+     "w": 332,
+     "h": 28,
+     "size": 13,
+     "source": "year",
+     "text": "This year"
+    }
+   ]
+  }
+ },
+ {
+  "kind": "widget",
+  "name": "Win counter",
+  "author": "Lumipine",
+  "data": {
+   "w": 260,
+   "h": 170,
+   "bg": "theme",
+   "blocks": [
+    {
+     "type": "text",
+     "x": 20,
+     "y": 18,
+     "w": 220,
+     "h": 26,
+     "size": 17,
+     "weight": 700,
+     "align": "center",
+     "text": "Wins today"
+    },
+    {
+     "type": "counter",
+     "x": 24,
+     "y": 60,
+     "w": 212,
+     "h": 86,
+     "size": 22,
+     "weight": 700,
+     "text": ""
+    }
+   ]
+  }
+ },
+ {
+  "kind": "layout",
+  "name": "Rival Storm",
+  "author": "Lumipine",
+  "about": "An anime showdown: split blue and red frames, a glowing dock, and the fight behind it all.",
+  "data": {
+   "theme": {
+    "style": "clash",
+    "accent": "#1ea2ff",
+    "accent2": "#ff2b3a",
+    "shape": "soft",
+    "radius": 24,
+    "opacity": 0.84,
+    "fx": {
+     "particles": "embers",
+     "amount": 0.6,
+     "speed": 1.1
+    }
+   },
+   "folder": {
+    "skin": "cobalt",
+    "color": "#1ea2ff",
+    "effect": "glow",
+    "anim": "pulse"
+   },
+   "w": 1920,
+   "h": 1040,
+   "widgets": [
+    {
+     "type": "clock",
+     "x": 1500,
+     "y": 40,
+     "w": 380,
+     "h": 190,
+     "data": {
+      "face": "classic"
+     }
+    },
+    {
+     "type": "system",
+     "x": 1500,
+     "y": 250,
+     "w": 380,
+     "h": 250,
+     "data": {}
+    },
+    {
+     "type": "weather",
+     "x": 1500,
+     "y": 520,
+     "w": 380,
+     "h": 210,
+     "data": {}
+    },
+    {
+     "type": "spotify",
+     "x": 30,
+     "y": 862,
+     "w": 560,
+     "h": 164,
+     "data": {
+      "look": "compact"
+     }
+    },
+    {
+     "type": "search",
+     "x": 710,
+     "y": 40,
+     "w": 500,
+     "h": 96,
+     "data": {}
+    },
+    {
+     "type": "dock",
+     "x": 610,
+     "y": 900,
+     "w": 700,
+     "h": 120,
+     "data": {
+      "look": "neon",
+      "side": "bottom"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "kind": "layout",
+  "name": "Midnight Keep",
+  "author": "Lumipine",
+  "about": "Moonlight, mist and quiet music around a haunted castle.",
+  "data": {
+   "theme": {
+    "style": "castle",
+    "accent": "#6fd6df",
+    "shape": "rounded",
+    "radius": 20,
+    "opacity": 0.86,
+    "fx": {
+     "particles": "fireflies",
+     "amount": 0.5,
+     "speed": 0.7,
+     "border": "glow"
+    }
+   },
+   "folder": {
+    "skin": "nightpeaks",
+    "color": "#6fd6df",
+    "effect": "glow",
+    "anim": "open"
+   },
+   "w": 1920,
+   "h": 1040,
+   "widgets": [
+    {
+     "type": "clock",
+     "x": 50,
+     "y": 50,
+     "w": 300,
+     "h": 330,
+     "data": {
+      "face": "stack",
+      "bare": true
+     }
+    },
+    {
+     "type": "weather",
+     "x": 50,
+     "y": 800,
+     "w": 400,
+     "h": 200,
+     "data": {}
+    },
+    {
+     "type": "lofi",
+     "x": 1480,
+     "y": 50,
+     "w": 390,
+     "h": 640,
+     "data": {}
+    },
+    {
+     "type": "notes",
+     "x": 1480,
+     "y": 720,
+     "w": 390,
+     "h": 280,
+     "data": {}
+    },
+    {
+     "type": "search",
+     "x": 700,
+     "y": 40,
+     "w": 520,
+     "h": 96,
+     "data": {}
+    },
+    {
+     "type": "dock",
+     "x": 610,
+     "y": 900,
+     "w": 700,
+     "h": 120,
+     "data": {
+      "look": "glass",
+      "side": "bottom"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "kind": "layout",
+  "name": "Halo",
+  "author": "Lumipine",
+  "about": "One glowing clock in the middle and nothing in the way.",
+  "data": {
+   "theme": {
+    "style": "waves",
+    "accent": "#3fe0c5",
+    "shape": "rounded",
+    "opacity": 0.86,
+    "radius": 24,
+    "fx": {}
+   },
+   "folder": {
+    "skin": "teal",
+    "color": "#3fe0c5"
+   },
+   "w": 1920,
+   "h": 1040,
+   "widgets": [
+    {
+     "type": "clock",
+     "x": 710,
+     "y": 250,
+     "w": 500,
+     "h": 480,
+     "data": {
+      "face": "arc",
+      "bare": true,
+      "h24": true
+     }
+    },
+    {
+     "type": "search",
+     "x": 610,
+     "y": 880,
+     "w": 700,
+     "h": 112,
+     "data": {}
+    },
+    {
+     "type": "spotify",
+     "x": 40,
+     "y": 790,
+     "w": 360,
+     "h": 210,
+     "data": {}
+    },
+    {
+     "type": "weather",
+     "x": 1530,
+     "y": 800,
+     "w": 350,
+     "h": 200,
+     "data": {}
+    }
+   ],
+   "sync": "shades"
+  }
+ },
+ {
+  "kind": "layout",
+  "name": "Mission control",
+  "author": "Lumipine",
+  "about": "Every number you care about, side by side.",
+  "data": {
+   "theme": {
+    "style": "midnight",
+    "accent": "#5ab0ff",
+    "shape": "rounded",
+    "opacity": 0.92,
+    "radius": 22,
+    "fx": {
+     "particles": "stars",
+     "border": "none"
+    }
+   },
+   "folder": {
+    "skin": "cobalt",
+    "color": "#5ab0ff"
+   },
+   "w": 1920,
+   "h": 1040,
+   "widgets": [
+    {
+     "type": "clock",
+     "x": 40,
+     "y": 40,
+     "w": 470,
+     "h": 350,
+     "data": {
+      "face": "world"
+     }
+    },
+    {
+     "type": "clock",
+     "x": 40,
+     "y": 420,
+     "w": 470,
+     "h": 220,
+     "data": {
+      "face": "dots"
+     }
+    },
+    {
+     "type": "system",
+     "x": 540,
+     "y": 40,
+     "w": 340,
+     "h": 290,
+     "data": {}
+    },
+    {
+     "type": "calendar",
+     "x": 540,
+     "y": 360,
+     "w": 420,
+     "h": 312,
+     "data": {}
+    },
+    {
+     "type": "todo",
+     "x": 1000,
+     "y": 40,
+     "w": 400,
+     "h": 600,
+     "data": {}
+    },
+    {
+     "type": "launcher",
+     "x": 40,
+     "y": 700,
+     "w": 880,
+     "h": 300,
+     "data": {}
+    },
+    {
+     "type": "battery",
+     "x": 990,
+     "y": 700,
+     "w": 410,
+     "h": 200,
+     "data": {}
+    },
+    {
+     "type": "weather",
+     "x": 1440,
+     "y": 40,
+     "w": 430,
+     "h": 240,
+     "data": {}
+    },
+    {
+     "type": "lofi",
+     "x": 1440,
+     "y": 310,
+     "w": 430,
+     "h": 690,
+     "data": {}
+    }
+   ],
+   "sync": "shades"
+  }
+ },
+ {
+  "kind": "layout",
+  "name": "Neon arcade",
+  "author": "Lumipine",
+  "about": "Bright signs, big games and a chat window.",
+  "data": {
+   "theme": {
+    "style": "neon",
+    "accent": "#ff3d9a",
+    "shape": "cut",
+    "opacity": 0.9,
+    "radius": 16,
+    "fx": {
+     "particles": "embers",
+     "border": "comet",
+     "amount": 0.6
+    }
+   },
+   "folder": {
+    "finish": "neon",
+    "color": "#ff3d9a",
+    "effect": "glow"
+   },
+   "w": 1920,
+   "h": 1040,
+   "widgets": [
+    {
+     "type": "clock",
+     "x": 620,
+     "y": 30,
+     "w": 680,
+     "h": 250,
+     "data": {
+      "face": "neon",
+      "bare": true
+     }
+    },
+    {
+     "type": "launcher",
+     "x": 40,
+     "y": 310,
+     "w": 980,
+     "h": 690,
+     "data": {}
+    },
+    {
+     "type": "discord",
+     "x": 1050,
+     "y": 310,
+     "w": 830,
+     "h": 480,
+     "data": {}
+    },
+    {
+     "type": "spotify",
+     "x": 1050,
+     "y": 820,
+     "w": 400,
+     "h": 180,
+     "data": {}
+    },
+    {
+     "type": "quick",
+     "x": 1480,
+     "y": 820,
+     "w": 400,
+     "h": 180,
+     "data": {}
+    }
+   ],
+   "sync": "same"
+  }
+ },
+ {
+  "kind": "layout",
+  "name": "Paper morning",
+  "author": "Lumipine",
+  "about": "Light, calm and easy to read.",
+  "data": {
+   "theme": {
+    "style": "light",
+    "accent": "#3b82f6",
+    "shape": "soft",
+    "opacity": 0.92,
+    "radius": 26,
+    "fx": {}
+   },
+   "folder": {
+    "skin": "sky",
+    "color": "#3b82f6"
+   },
+   "w": 1920,
+   "h": 1040,
+   "widgets": [
+    {
+     "type": "clock",
+     "x": 60,
+     "y": 60,
+     "w": 560,
+     "h": 290,
+     "data": {
+      "face": "words",
+      "bare": true
+     }
+    },
+    {
+     "type": "calendar",
+     "x": 60,
+     "y": 400,
+     "w": 420,
+     "h": 312,
+     "data": {}
+    },
+    {
+     "type": "todo",
+     "x": 520,
+     "y": 400,
+     "w": 360,
+     "h": 440,
+     "data": {}
+    },
+    {
+     "type": "notes",
+     "x": 920,
+     "y": 400,
+     "w": 420,
+     "h": 440,
+     "data": {}
+    },
+    {
+     "type": "weather",
+     "x": 1430,
+     "y": 60,
+     "w": 430,
+     "h": 240,
+     "data": {}
+    },
+    {
+     "type": "favorites",
+     "x": 610,
+     "y": 870,
+     "w": 700,
+     "h": 150,
+     "data": {}
+    }
+   ]
+  }
+ }
+]

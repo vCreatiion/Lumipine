@@ -1,0 +1,120 @@
+/* shared look of the two themes */
+body[data-preset]{--fg:#f6fffd;--dim:#b8cfcc;--bg:6,24,26;--rim:150,255,230;--tint:rgba(150,255,230,.09);font-family:"Segoe UI Variable","Segoe UI",system-ui,sans-serif}
+body[data-preset=sakura]{--fg:#fff6fc;--dim:#dcc0d6;--bg:34,16,40;--rim:255,185,230;--tint:rgba(255,180,230,.1)}
+body[data-preset]:not(.rune):not(.lofi) #card{border-radius:30px;border:1.5px solid rgba(var(--rim),.55);
+ background:linear-gradient(160deg,rgba(var(--rim),.16),transparent 34%,transparent 70%,rgba(var(--rim),.12)),rgba(var(--bg),var(--alpha));
+ box-shadow:inset 0 0 18px rgba(var(--rim),.2),inset 0 1.5px 0 rgba(255,255,255,.28),0 0 3px rgba(var(--rim),.5)}
+.decor{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;border-radius:inherit}
+body[data-preset] #fx,body[data-preset] #backdrop:not(.keep){display:none}
+
+/* the layout widgets: no title bar, controls appear on hover */
+body.mock header{position:absolute;left:0;right:0;top:0;height:20px;padding:2px 14px 0;z-index:5;justify-content:flex-end}
+body.mock #title,body.mock #badge{display:none}
+body.mock .tools{transform:scale(.78);transform-origin:100% 0}
+body.mock main{padding:0;gap:0;align-items:center;justify-content:center;overflow:hidden}
+.stage{position:relative;flex:none;overflow:hidden}
+.stage button{-webkit-app-region:no-drag}
+
+/* clock: a glass ring floating on the desktop */
+body.mock.clockface #card{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none}
+body.mock.clockface header{justify-content:center}
+.dial-art{position:absolute;inset:0;width:390px;height:320px;overflow:visible;fill:none;color:var(--accent)}
+.dial-art .face{fill:rgba(var(--bg,22,22,38),var(--alpha))}
+.dial-art .rim{stroke:var(--accent);stroke-width:5;filter:drop-shadow(0 0 6px var(--accent));opacity:.85}
+.dial-art .rim.thin{stroke:#fff;stroke-width:1;opacity:.5;filter:none}
+.dial-art .mark{stroke:#fff;stroke-width:2.5;opacity:.75;stroke-linecap:round}
+.dial-art .ring{stroke:var(--accent);stroke-width:2;opacity:.75;filter:drop-shadow(0 0 4px var(--accent))}
+.dial-art .ring.soft{stroke:#fff;stroke-width:1.2;opacity:.38}
+.dial-art .orbit{transform-origin:195px 160px;animation:sway 9s ease-in-out infinite alternate}
+.dial-art .bubble{fill:var(--accent);fill-opacity:.35;stroke:#fff;stroke-opacity:.7}
+.dial-art .bloom{fill:#ffb6de;filter:drop-shadow(0 0 4px #ff8fd4)} .dial-art .bloom .heart{fill:#d9508f}
+.readout{position:absolute;left:0;right:0;top:72px;text-align:center}
+.ctime{font-size:66px;font-weight:600;line-height:1.1} .cap{font-size:21px}
+.readout hr{width:150px;margin:10px auto 8px;border:0;border-top:1.5px solid rgba(255,255,255,.3)} .cdate{font-size:19px}
+@keyframes sway{from{transform:rotate(-6deg)}to{transform:rotate(7deg)}}
+
+/* weather */
+.stage.weather .orb{position:absolute;left:48px;top:30px;width:124px;height:124px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff,#d8dbe2 45%,#9ea3b0 100%);box-shadow:0 0 36px rgba(230,240,255,.55)}
+.stage.weather .orb::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 62% 38%,#0000002e 0 11px,transparent 13px),radial-gradient(circle at 40% 66%,#00000026 0 15px,transparent 17px),radial-gradient(circle at 70% 70%,#00000020 0 8px,transparent 10px),radial-gradient(circle at 32% 40%,#0000001c 0 7px,transparent 9px)}
+body[data-preset=sakura] .stage.weather .orb{background:radial-gradient(circle at 34% 30%,#fff,#ffe3ee 45%,#dfa9c4 100%);box-shadow:0 0 36px rgba(255,200,230,.6)}
+.stage.weather .orb.sun{background:radial-gradient(circle at 38% 32%,#fff6c8,#ffd25c 55%,#ff9a3c);box-shadow:0 0 46px rgba(255,190,80,.7)} .stage.weather .orb.sun::after{display:none}
+.clouds{position:absolute;left:8px;top:112px;width:200px;height:80px;filter:blur(3px);opacity:.85}
+.clouds i{position:absolute;border-radius:50%;background:radial-gradient(circle at 50% 30%,#d7dde6,#59636f 70%,transparent)} .clouds i:nth-child(1){left:0;top:30px;width:90px;height:52px} .clouds i:nth-child(2){left:44px;top:14px;width:88px;height:66px} .clouds i:nth-child(3){left:96px;top:36px;width:92px;height:46px} .clouds i:nth-child(4){left:28px;top:44px;width:150px;height:34px}
+.stage.weather[data-sky=cloud] .orb{opacity:.45} .stage.weather[data-sky=cloud] .clouds,.stage.weather[data-sky=rain] .clouds,.stage.weather[data-sky=part] .clouds{transform:translateY(-30px) scale(1.08)}
+.fall{display:none;position:absolute;left:0;top:130px;width:200px;height:80px} .fall i{position:absolute;top:0;width:2.5px;height:13px;border-radius:2px;background:#bfe4ff;animation:drop 1s linear infinite}
+.stage.weather[data-sky=rain] .fall,.stage.weather[data-sky=snow] .fall{display:block} .stage.weather[data-sky=snow] .fall i{width:6px;height:6px;border-radius:50%;background:#fff;animation-duration:2.6s}
+@keyframes drop{from{transform:translateY(-10px);opacity:0}30%{opacity:1}to{transform:translateY(60px);opacity:0}}
+.wtext{position:absolute;left:222px;right:8px;top:40px}
+.temp{font-size:72px;font-weight:600;line-height:1.05} .temp small{font-size:40px;margin-left:2px;font-weight:400}
+.words{font-size:23px;margin:2px 0 12px}
+.place{display:flex;align-items:center;gap:7px;background:none;height:auto;padding:0;font-size:19px} .place svg{width:20px;height:20px;fill:currentColor} .place:hover{background:none;color:var(--accent)}
+.cityform{position:absolute;left:214px;right:20px;bottom:14px;display:flex;gap:6px} .cityform[hidden]{display:none} .cityform .field{flex:1;min-width:0;height:34px;font-size:14px;-webkit-app-region:no-drag} .cityform select{background:#111a22;color:inherit;border:0;border-radius:8px;-webkit-app-region:no-drag}
+
+/* system */
+.dials{display:flex;justify-content:center;gap:28px;padding-top:24px}
+.dialg{position:relative;width:118px;height:118px} .dialg svg{position:absolute;inset:0;transform:rotate(-90deg);fill:none;stroke-width:9}
+.dialg .track-ring{stroke:rgba(255,255,255,.1)} .dialg .arc{stroke:var(--accent);stroke-linecap:round;filter:drop-shadow(0 0 5px var(--accent));transition:stroke-dasharray .8s;stroke-dasharray:0 100}
+.dialg div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center} .dialg b{font-size:31px;font-weight:600} .dialg small{font-size:19px} .dialg span{font-size:14px;margin-top:4px}
+.wave{position:absolute;left:16px;bottom:12px;width:290px;height:55px}
+
+/* music: the layout's "Dream" player */
+body[data-look=dream] header{position:absolute;right:0;top:0;height:20px;z-index:5;left:0;justify-content:flex-end;padding:2px 14px 0} body[data-look=dream] #title,body[data-look=dream] #badge,body[data-look=dream] .deco{display:none}
+body[data-look=dream] main{position:relative;flex:none;width:392px;height:246px;padding:0;display:block;margin:auto}
+body[data-look=dream] .now{position:absolute;left:28px;top:26px;right:22px;display:flex;align-items:flex-start;gap:20px}
+body[data-look=dream] .cover{width:108px;height:108px;border-radius:14px;animation:none;flex:none;border:1px solid rgba(var(--rim,200,200,255),.5)} body[data-look=dream] .cover::after{display:none}
+body[data-look=dream] .cover:not([style*=url]) .icon{opacity:0} body[data-look=dream] .cover:not([style*=url]){background:url(themes/emerald.jpg) 52% 40%/auto 260%}
+body[data-preset=sakura][data-look=dream] .cover:not([style*=url]){background:url(themes/sakura.jpg) 92% 18%/auto 280%}
+body[data-look=dream] .meta{min-width:0;padding-top:14px} body[data-look=dream] .song{font-size:21px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px} body[data-look=dream] .meta .dim{font-size:15px}
+body[data-look=dream] .progress{position:absolute;left:156px;right:28px;top:112px} body[data-look=dream] .progress span{display:none} body[data-look=dream] .progress .line{height:5px;overflow:visible} body[data-look=dream] .progress .line i{position:relative}
+body[data-look=dream] .progress .line i::after{content:"";position:absolute;right:-7px;top:-4.5px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 0 8px 3px var(--accent)}
+body[data-look=dream] .controls{position:absolute;left:30px;right:30px;top:150px;display:flex;justify-content:space-between;align-items:center}
+body[data-look=dream] .controls button{width:46px;height:46px;background:none} body[data-look=dream] .controls .main{width:60px;height:60px;border-radius:50%;background:rgba(var(--rim,200,200,255),.14);border:1.5px solid rgba(var(--rim,200,200,255),.6);box-shadow:0 0 12px rgba(var(--rim,200,200,255),.35)}
+body[data-look=dream] .vol{position:absolute;left:34px;right:34px;bottom:12px;display:flex;gap:8px;align-items:center} body[data-look=dream] .vol input{flex:1} body[data-look=dream] .vol select{max-width:84px} body[data-look=dream] .seeknote{position:absolute;left:156px;top:124px;font-size:10px} body[data-look=dream] .meta button{font-size:11px}
+
+/* calendar */
+.mhead{display:flex;align-items:center;justify-content:space-between;padding:20px 28px 8px}
+.mhead button{background:none;height:34px;font-size:22px;font-weight:600} .mhead .arrow{font-size:32px;line-height:1;padding:0 8px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);grid-auto-rows:33.5px;padding:0 24px;text-align:center;align-items:center;font-size:17px} .days b{font-size:16px} .days span{display:grid;place-items:center;height:31px} .days .other{opacity:.45}
+.days.six{grid-auto-rows:29px} .days.six span{height:28px}
+.days .today{width:34px;height:34px;margin:auto;border-radius:50%;background:var(--accent);color:#fff;box-shadow:0 0 14px var(--accent);font-weight:700;text-shadow:0 1px 3px #000a}
+
+/* search */
+.stage.search{display:flex;align-items:center;gap:18px;padding:0 22px}
+.stage.search .round{width:64px;height:64px;border-radius:50%;flex:none;display:grid;place-items:center;background:rgba(0,0,0,.25)} .stage.search .mic{border:1.5px solid rgba(var(--rim,200,200,255),.5)}
+.stage.search svg{width:36px;height:36px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.stage.search input{flex:1;min-width:0;background:none;border:0;outline:0;color:inherit;font-size:27px;font-family:inherit;-webkit-app-region:no-drag}
+
+/* quick actions */
+.qhead{display:flex;justify-content:space-between;align-items:center;padding:22px 26px 14px;font-size:22px} .qhead button{background:none;width:34px;height:34px;padding:2px}
+.qhead svg,.qgrid svg{width:100%;height:100%}
+.qgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 0;padding:0 14px}
+.stage.quick.three .qgrid{grid-template-columns:repeat(3,1fr)}
+.qgrid button{display:flex;flex-direction:column;align-items:center;gap:6px;height:auto;background:none;padding:0;font-size:14.5px;font-weight:600} .qgrid button:hover{background:none;color:var(--accent)}
+.qgrid i{display:block;width:62px;height:56px;padding:12px 15px;border-radius:16px;background:var(--tint);border:1px solid rgba(var(--rim,200,200,255),.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.qgrid button:hover i{background:color-mix(in srgb,var(--accent) 32%,transparent)}
+
+/* battery */
+.cell{position:absolute;left:78px;top:24px;width:78px}
+.cap-top{width:28px;height:12px;margin:0 auto -1px;border-radius:6px 6px 0 0;background:linear-gradient(90deg,#8a929e,#fff,#8a929e)}
+.cell .glass{position:relative;height:140px;border-radius:18px/10px;border:2.5px solid rgba(255,255,255,.55);background:linear-gradient(90deg,rgba(255,255,255,.2),transparent 30%,transparent 70%,rgba(255,255,255,.14));overflow:hidden}
+.level{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 65%,#000),var(--accent),color-mix(in srgb,var(--accent) 65%,#000));box-shadow:0 -2px 12px var(--accent),inset 0 3px 0 rgba(255,255,255,.55);transition:height .8s}
+.btext{position:absolute;left:192px;right:10px;top:52px} .btext b{display:block;font-size:58px;font-weight:650;line-height:1.1} .btext span{font-size:21px;color:var(--dim)}
+
+/* favorites */
+.fhead{display:flex;align-items:center;gap:12px;padding:22px 0 16px 62px;font-size:21px;font-weight:650} .fhead .icon{width:28px;height:28px;color:#fff} .fhead .icon path{fill:currentColor} .favnote{font-size:12px;color:var(--dim)}
+.favrow{display:flex;justify-content:center;gap:32px}
+.favrow button{width:86px;height:84px;padding:0;border-radius:20px;background:rgba(0,0,0,.28);border:1.5px solid rgba(var(--rim,200,200,255),.34)}
+.favrow button:hover{background:color-mix(in srgb,var(--accent) 30%,transparent);transform:translateY(-3px)}
+.favrow i{display:grid;place-items:center;width:100%;height:100%;font-style:normal;font-size:36px;font-weight:700} .favrow img{width:54px;height:54px} .favrow .plus i{font-weight:300;font-size:50px}
+
+/* slideshow */
+.slide{position:absolute;inset:12px 14px;border-radius:22px;background:center/cover}
+.dots{position:absolute;left:0;right:0;bottom:22px;display:flex;justify-content:center;gap:14px} .dots button{width:14px;height:14px;min-width:0;padding:0;border-radius:50%;background:rgba(255,255,255,.4)} .dots button.on{background:#fff}
+.addpic{position:absolute;right:26px;bottom:18px;opacity:0;background:rgba(0,0,0,.55)} .stage:hover .addpic{opacity:1}
+
+body.mock.searchbar header{justify-content:center}
+.stage.search input::placeholder{color:var(--dim)}
+body[data-look=dream] .controls .icon{width:28px;height:28px} body[data-look=dream] .controls .main .icon{width:30px;height:30px;color:#fff}
+body[data-look=dream] .controls{top:140px} body[data-look=dream] .vol{bottom:22px} body[data-look=dream] .vol select{opacity:0} body[data-look=dream] #card:hover .vol select{opacity:1}
+body[data-look=dream] .controls button:hover{background:rgba(var(--rim,200,200,255),.2)}
+.days{grid-auto-rows:32px} .qhead{padding-top:18px;padding-bottom:12px}

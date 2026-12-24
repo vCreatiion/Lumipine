@@ -1,0 +1,13 @@
+/* The top coat for widgets: a light-catching rim, deeper cards, glossy tabs and buttons */
+#rim{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:4;padding:1.200px;background:linear-gradient(150deg,rgba(255,255,255,.75),rgba(255,255,255,.14) 28%,transparent 48%,color-mix(in srgb,var(--accent) 28%,transparent) 72%,color-mix(in srgb,var(--accent) 85%,#fff));-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+body:is(.clockface,.bare,.full,.rune,.isdock) #rim,body:is([data-style=neon],[data-style=rgb],[data-style=blurple],[data-shape=cut],[data-shape=hex],[data-shape=slant],[data-shape=ticket],[data-border],[data-mode=minimal]) #rim{display:none}
+body:is([data-style=light],[data-shade=light]) #rim{background:linear-gradient(150deg,#fff,rgba(255,255,255,.4) 40%,color-mix(in srgb,var(--accent) 45%,transparent))}
+.seg{padding:4px;border-radius:14px;box-shadow:inset 0 1px 4px rgba(0,0,0,.28),0 1px 0 rgba(255,255,255,.07)} .seg button{border-radius:10px;transition:background .18s,box-shadow .18s,color .18s} .seg button:hover:not(.on){background:var(--lift2)}
+.seg button.on,.side button.on{background:linear-gradient(180deg,color-mix(in oklab,var(--accent) 80%,#fff),var(--accent) 46%,color-mix(in oklab,var(--accent) 78%,#0a0a2a));color:#fff;box-shadow:0 4px 12px color-mix(in srgb,var(--accent) 42%,transparent),inset 0 1px 0 rgba(255,255,255,.5),inset 0 0 0 1px rgba(255,255,255,.12);text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.side button.on small{color:#fff} .side .logo{width:29px;height:29px} .side button.on .logo{transform:scale(1.07)}
+.playbig{background:linear-gradient(180deg,color-mix(in oklab,var(--accent) 76%,#fff),var(--accent) 48%,color-mix(in oklab,var(--accent) 80%,#0a0a2a))!important;box-shadow:0 6px 18px color-mix(in srgb,var(--accent) 48%,transparent),inset 0 1px 0 rgba(255,255,255,.55)!important}
+.tile .frame{position:relative} .tile .frame::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),inset 0 1px 0 rgba(255,255,255,.35);background:linear-gradient(155deg,rgba(255,255,255,.20),transparent 34%)}
+.searchbox{box-shadow:inset 0 1px 4px rgba(0,0,0,.25)}
+body[data-mode=minimal] :is(.seg button.on,.side button.on,.playbig){box-shadow:none!important;background:var(--accent)!important}
+/* resting: everything that moves only for show holds still. Music, clocks and loading signs keep going. */
+body.nap :is(#card,#fx,#fx *,#backdrop,#edge,#wall,.scene,.scene *,.enter),body.nap :is(#card,#fx,#backdrop,#edge,.scene,.enter)::before,body.nap :is(#card,#fx,#backdrop,#edge,.scene,.enter)::after{animation-play-state:paused!important}

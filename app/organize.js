@@ -1,0 +1,31 @@
+// Smart organization: sorts programs, games and files into suggested folders using their names and file types. Runs on this PC only.
+const KINDS_OF_APP = [['Browsers','web','#45c4d8',/chrome|firefox|\bedge\b|opera|brave|vivaldi|browser|\btor\b/i],['Chat and social','discord','#7480ff',/discord|slack|teams|zoom|skype|telegram|whatsapp|signal|messenger|teamspeak|guilded/i],
+  ['Music and audio','music','#d4cc4f',/spotify|itunes|apple music|audacity|fl studio|ableton|voicemeeter|equalizer|tidal|soundcloud|reaper|\bmusic\b|audio/i],['Video and streaming','film','#6a68f5',/\bobs\b|vlc|premiere|davinci|resolve|netflix|twitch|streamlabs|plex|handbrake|capcut|\bmpc\b|media player|video|clip/i],
+  ['Creative','brush','#6f9cf5',/photoshop|illustrator|gimp|krita|blender|paint|inkscape|figma|canva|lightroom|after effects|substance|aseprite|affinity|\bmaya\b|cinema 4d|unreal|unity|godot|roblox studio/i],['Coding','code','#ff6bab',/visual studio|\bcode\b|github|\bgit\b|python|node\.?js|jetbrains|pycharm|intellij|webstorm|notepad\+\+|sublime|docker|terminal|powershell|command prompt|arduino|\bidle\b/i],
+  ['Work and school','work','#d9944a',/\bword\b|excel|powerpoint|onenote|outlook|access|publisher|libreoffice|openoffice|acrobat|\bpdf\b|notion|obsidian|onedrive|google docs|sheets|slides|calculator|calendar|evernote|sticky notes/i],
+  ['Game tools','game','#7c6cff',/steam|epic games|\bgog\b|ubisoft|\bea\b|origin|battle\.net|riot|minecraft|roblox|launcher|bakkesmod|curseforge|overwolf|vortex|geforce|razer|logitech|corsair|msi afterburner|cheat engine|rivatuner|runelite/i],
+  ['System and tools','cog','#ef7f5f',/settings|control panel|task manager|registry|winrar|7-?zip|cpu-z|gpu-z|hwmonitor|ccleaner|malwarebytes|antivirus|defender|driver|nvidia|\bamd\b|intel|realtek|disk|backup|recovery|event viewer|services|defragment|system|remote desktop|vpn/i]];
+const KINDS_OF_FILE = [['Pictures','photo','#4fb8e8','png jpg jpeg gif webp bmp psd heic svg tiff'],['Videos','film','#6a68f5','mp4 mkv mov avi webm wmv'],['Songs','music','#d4cc4f','mp3 wav flac ogg m4a aac'],['Documents','book','#e86a5c','pdf doc docx txt rtf odt md ppt pptx xls xlsx csv'],['Archives','box','#9aa7bd','zip rar 7z tar gz iso'],['Code files','code','#ff6bab','js ts py lua luau html css json java cs cpp c h rs go sh bat ps1']];
+const STORE = { steam:['Steam games','game','#5aa9e6'], epic:['Epic games','launcher','#a88cff'], emu:['Retro games','game','#ff7d9c'] };
+const inSpace = (node, out = new Set()) => { for (const x of node.items || []) { if (x.app) out.add(x.app); if (x.items) inSpace(x, out); } return out; };
+function suggest(library, space, here) {   // -> [{ name, emblem, color, entries:[{ label, item }] }]
+  const have = inSpace(space), groups = new Map();
+  const put = ([name, emblem, color], entry) => { if (!groups.has(name)) groups.set(name, { name, emblem, color, entries:[] }); groups.get(name).entries.push(entry); };
+  for (const x of here.items) if (x.type === 'link') { const kind = x.dir ? null : /^https?:/i.test(x.path) ? ['Websites','web','#45c4d8'] : KINDS_OF_FILE.find(k => k[3].split(' ').includes((x.path.match(/\.([a-z0-9]+)$/i)?.[1] || '').toLowerCase())); if (kind) put(kind, { label:x.name, item:x, moves:true }); }
+  for (const a of library) { if (a.installed === false || have.has(a.id)) continue; const kind = STORE[a.source] || KINDS_OF_APP.find(k => k[3].test(a.name)); if (kind) put(kind, { label:a.name, item:{ type:'app', app:a.id, name:a.name } }); }
+  return [...groups.values()].filter(g => g.entries.length > (g.entries[0].moves ? 1 : 0)).sort((a, b) => b.entries.length - a.entries.length);
+}
+function organizeSheet({ library, space, here, close, apply }) {
+  const groups = suggest(library, space, here).map(g => ({ ...g, on:true, skip:new Set() }));
+  const list = el('div', { class:'scroll orglist' }), go = el('button', { class:'playbig' }), sheet = el('div', { class:'sheet' });
+  const tally = () => { const on = groups.filter(g => g.on && g.entries.length > g.skip.size); go.textContent = on.length ? `Make ${on.length} folder${on.length > 1 ? 's' : ''}` : 'Nothing picked'; go.disabled = !on.length; };
+  for (const g of groups) {
+    const name = el('input', { class:'field', value:g.name, maxLength:40, title:'Folder name', oninput:() => g.name = name.value.trim() || g.name }), look = { shape:'paper', color:g.color, emblem:g.emblem, anim:'open' };
+    const names = el('div', { class:'orgnames' }, ...g.entries.slice(0, 40).map((e, i) => { const b = el('button', { title:'Click to leave this out', onclick:() => { g.skip.has(i) ? g.skip.delete(i) : g.skip.add(i); b.classList.toggle('off', g.skip.has(i)); tally(); } }, e.label); return b; }), g.entries.length > 40 ? el('small', {}, `and ${g.entries.length - 40} more`) : null);
+    const card = el('div', { class:'org' }, el('input', { type:'checkbox', checked:true, onchange:e => { g.on = e.target.checked; card.classList.toggle('off', !g.on); tally(); } }), folderArt(look), el('div', { class:'orgtext' }, el('div', { class:'orgtop' }, name, el('small', {}, `${g.entries.length} item${g.entries.length === 1 ? '' : 's'}`)), names)); g.look = look; list.append(card);
+  }
+  if (!groups.length) list.append(el('div', { class:'blank' }, icon('star'), el('b', {}, 'Already tidy'), 'Everything I recognize is in a folder already.'));
+  go.onclick = () => { for (const g of groups) { if (!g.on) continue; const take = g.entries.filter((e, i) => !g.skip.has(i)); if (!take.length) continue; let f = here.items.find(x => x.type === 'folder' && x.name.toLowerCase() === g.name.toLowerCase()); if (!f) here.items.push(f = { id:uid(), type:'folder', name:g.name, look:g.look, items:[] });
+      for (const e of take) { if (e.moves) here.items.splice(here.items.indexOf(e.item), 1); f.items.push(e.moves ? e.item : { id:uid(), ...e.item }); } } sheet.remove(); apply(); };
+  sheet.append(el('div', { class:'bar' }, el('button', { title:'Back', onclick:() => { sheet.remove(); close?.(); } }, icon('back')), el('b', {}, 'Suggested folders'), go), el('div', { class:'dim' }, 'Rename a folder, switch it off, or click anything to leave it out. These are shortcuts, so your real files stay put.'), list); tally(); return sheet;
+}

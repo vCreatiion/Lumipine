@@ -1,0 +1,18 @@
+/* Fonts that ship with the app, all under the SIL Open Font License (see the LICENSE files here) */
+@font-face{font-family:'Outfit';src:url(outfit.woff2) format('woff2');font-weight:100 900;size-adjust:100%;font-display:block}
+@font-face{font-family:'Sora';src:url(sora.woff2) format('woff2');font-weight:100 800;size-adjust:94%;font-display:block}
+@font-face{font-family:'Space Grotesk';src:url(space-grotesk.woff2) format('woff2');font-weight:300 700;size-adjust:100%;font-display:block}
+@font-face{font-family:'Nunito';src:url(nunito.woff2) format('woff2');font-weight:200 1000;size-adjust:101%;font-display:block}
+@font-face{font-family:'Quicksand';src:url(quicksand.woff2) format('woff2');font-weight:300 700;size-adjust:101%;font-display:block}
+@font-face{font-family:'Exo 2';src:url(exo-2.woff2) format('woff2');font-weight:100 900;size-adjust:100%;font-display:block}
+@font-face{font-family:'Orbitron';src:url(orbitron.woff2) format('woff2');font-weight:400 900;size-adjust:86%;font-display:block}
+@font-face{font-family:'Playfair Display';src:url(playfair-display.woff2) format('woff2');font-weight:400 900;size-adjust:100%;font-display:block}
+@font-face{font-family:'Cinzel';src:url(cinzel.woff2) format('woff2');font-weight:400 900;size-adjust:92%;font-display:block}
+@font-face{font-family:'JetBrains Mono';src:url(jetbrains-mono.woff2) format('woff2');font-weight:100 800;size-adjust:92%;font-display:block}
+@font-face{font-family:'Rajdhani';src:url(rajdhani-400.woff2) format('woff2');font-weight:400;size-adjust:112%;font-display:block}
+@font-face{font-family:'Rajdhani';src:url(rajdhani-600.woff2) format('woff2');font-weight:600;size-adjust:112%;font-display:block}
+@font-face{font-family:'Rajdhani';src:url(rajdhani-700.woff2) format('woff2');font-weight:700;size-adjust:112%;font-display:block}
+@font-face{font-family:'Bebas Neue';src:url(bebas-neue-400.woff2) format('woff2');font-weight:400;size-adjust:116%;font-display:block}
+@font-face{font-family:'Press Start 2P';src:url(press-start-2p-400.woff2) format('woff2');font-weight:400;size-adjust:62%;ascent-override:155%;descent-override:55%;font-display:block}
+@font-face{font-family:'Creepster';src:url(creepster-400.woff2) format('woff2');font-weight:400;size-adjust:108%;font-display:block}
+@font-face{font-family:'Jersey 15';src:url(jersey-15-400.woff2) format('woff2');font-weight:400;font-display:block}

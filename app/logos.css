@@ -1,0 +1,8 @@
+/* one color (--tone) drives a whole logo */
+.logo{--tone:var(--accent);display:block;width:46px;height:46px;flex:none} .logo svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--tone) 55%,transparent))} .logo.small svg{filter:none}
+.logo .t1{stop-color:color-mix(in oklab,var(--tone) 86%,#fff)} .logo .t2{stop-color:color-mix(in oklab,var(--tone) 74%,#0a0a30)} .logo .t3{stop-color:color-mix(in oklab,var(--tone) 40%,#07061f)} .logo .b1{stop-color:color-mix(in oklab,var(--tone) 70%,#fff);stop-opacity:.75}
+.logo .g1{stop-color:#fff} .logo .g2{stop-color:color-mix(in oklab,var(--tone) 26%,#fff)} .logo:not(.small) .front{filter:drop-shadow(0 2px 2.500px color-mix(in srgb,var(--tone) 30%,rgba(4,4,24,.6)))} .logo .lip{pointer-events:none}
+.logo .r1{stop-color:color-mix(in oklab,var(--tone) 45%,#fff)} .logo .r2{stop-color:var(--tone);stop-opacity:.75} .logo .m1{stop-color:var(--tone);stop-opacity:.6} .logo .m2{stop-color:var(--tone);stop-opacity:0}
+.logo .f,.logo .k{stroke:none} .logo .s,.logo .c{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.logo .front .f{fill:var(--fill)} .logo .front .s{stroke:var(--fill)} .logo .k{fill:color-mix(in oklab,var(--tone) 58%,#07061f)} .logo .c{stroke:color-mix(in oklab,var(--tone) 58%,#07061f)}
+.logo .side .f{fill:color-mix(in oklab,var(--tone) 52%,#07061f)} .logo .side .s{stroke:color-mix(in oklab,var(--tone) 52%,#07061f)} .logo .side .k,.logo .side .c{display:none}

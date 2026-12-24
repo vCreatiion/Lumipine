@@ -1,0 +1,15 @@
+/* live effects around every widget */
+#live{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1;border-radius:inherit} #live[hidden]{display:none} body.lofi #live{z-index:0} body.full #live{border-radius:0}
+#edge{display:none;position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:4}
+@property --spin{syntax:'<angle>';inherits:false;initial-value:0deg}
+body[data-border]:not(.full) #edge{display:block} body.clockface #edge,body.bare #edge{display:none!important}
+body[data-border=glow] #edge{box-shadow:inset 0 0 0 1.500px color-mix(in srgb,var(--accent) 85%,#fff),inset 0 0 20px color-mix(in srgb,var(--accent) 48%,transparent)}
+body[data-border=pulse] #edge{box-shadow:inset 0 0 0 1.500px var(--accent),inset 0 0 26px color-mix(in srgb,var(--accent) 60%,transparent);animation:edgepulse 2.200s ease-in-out infinite alternate} @keyframes edgepulse{from{opacity:.25}to{opacity:1}}
+body:is([data-border=comet],[data-border=rainbow]) #edge{padding:2.200px;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;animation:edgespin 5s linear infinite} @keyframes edgespin{to{--spin:360deg}}
+body[data-border=comet] #edge{background:conic-gradient(from var(--spin),transparent 0 62%,color-mix(in srgb,var(--accent) 40%,transparent) 78%,var(--accent) 92%,#fff 98%,transparent)} body[data-border=rainbow] #edge{background:conic-gradient(from var(--spin),#ff5c7a,#ffc14d,#5df08a,#3fd0ff,#9a6bff,#ff5cc8,#ff5c7a)}
+body[data-motion=float]:not(.full):not([data-kind=web]):not([data-kind=discord]) #card{animation:mfloat 5s ease-in-out infinite alternate} @keyframes mfloat{from{transform:translateY(3px)}to{transform:translateY(-4px)}}
+body[data-motion=breathe]:not(.full):not([data-kind=web]):not([data-kind=discord]) #card{animation:mbreathe 4.500s ease-in-out infinite alternate} @keyframes mbreathe{from{transform:scale(.985)}to{transform:scale(1.008)}}
+body[data-motion=tilt]:not(.full) #card{transform:perspective(900px) rotateX(var(--tx,0deg)) rotateY(var(--ty,0deg));transition:transform .18s ease-out}
+body[data-motion=shimmer] #card::after{content:"";position:absolute;top:-20%;bottom:-20%;width:38%;left:-60%;z-index:3;pointer-events:none;transform:skewX(-18deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.13),transparent);animation:mshimmer 6s ease-in-out infinite} @keyframes mshimmer{0%,55%{left:-60%}100%{left:130%}}
+/* folder widget, shut */
+body.shut main{padding:2px 12px 14px} body.shut header{padding-bottom:0}
