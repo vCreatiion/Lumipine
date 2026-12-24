@@ -14,5 +14,6 @@ jobs:
         with:
           node-version: 24
       - run: npm ci && npm i --no-save playwright-core
-      - run: node wintest/real.js
-      - run: node wintest/look.js
+      - run: git fetch -q --depth 1 origin main && git worktree add -f ../m FETCH_HEAD && cp -r ../m/app oldapp
+        shell: bash
+      - run: node wintest/white.js
