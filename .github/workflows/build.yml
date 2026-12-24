@@ -18,6 +18,22 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      - name: Check that the app starts
+        shell: pwsh
+        run: |
+          $data = Join-Path $env:RUNNER_TEMP 'lumipine-check'
+          New-Item -ItemType Directory $data | Out-Null
+          '{"widgets":[{"id":"w0","type":"clock","x":20,"y":20,"w":300,"h":170,"data":{}},{"id":"w1","type":"launcher","x":340,"y":20,"w":880,"h":580,"data":{}},{"id":"w2","type":"rune","x":20,"y":220,"w":300,"h":500,"data":{}}]}' | Set-Content (Join-Path $data 'layout.json')
+          $app = Start-Process dist/Lumipine-win32-x64/Lumipine.exe -ArgumentList "--user-data-dir=$data" -PassThru
+          Start-Sleep 30
+          $running = @(Get-Process Lumipine -ErrorAction SilentlyContinue)
+          Get-ChildItem $data | Select-Object Name, Length | Format-Table | Out-String | Write-Host
+          $log = Join-Path $data 'errors.log'
+          if (Test-Path $log) { Get-Content $log | Write-Host }
+          "Processes: $($running.Count), memory: $([math]::Round(($running | Measure-Object PrivateMemorySize64 -Sum).Sum / 1MB)) MB, windows: $(($running | Where-Object MainWindowTitle).MainWindowTitle -join ', ')" | Write-Host
+          $running | Stop-Process -Force
+          if ($app.HasExited -and -not $running) { throw 'Lumipine closed right after starting.' }
+          if (Test-Path $log) { throw 'Lumipine logged errors while starting.' }
       - name: Zip the app
         shell: pwsh
         run: |
