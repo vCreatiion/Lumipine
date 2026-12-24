@@ -86,7 +86,7 @@ function musicView(kind) {
       el('div', { class:'progress' }, at, track, len),
       el('div', { class:'controls' }, button('prev', 'Previous song', 'prev'), jump('rewind', 'Back 10 seconds', -10), play, jump('forward', 'Forward 10 seconds', 10), button('next', 'Skip song', 'next')),
       el('div', { class:'vol' }, mute, vol, design), note);
-    if (kind === 'ytmusic') { open.replaceChildren(icon('play'), 'Play it here'); body.querySelector('.vol').append(el('button', { class:'ythere', title:'Browse YouTube Music in this widget', onclick:() => ytHere(true) }, icon('search'))); open.after(el('button', { class:'ytmine', title:'Uses the browser you are signed in to', onclick:() => api.open('https://music.youtube.com') }, icon('external'), 'Open in my browser')); }
+    if (kind === 'ytmusic') { open.replaceChildren(icon('play'), 'Play it here'); body.querySelector('.vol').append(el('button', { class:'ythere', title:'Browse YouTube Music in this widget', onclick:() => ytHere(true) }, icon('search'))); const mineBtn = el('button', { class:'ytmine', title:'Uses the browser you are signed in to', onclick:() => api.open('https://music.youtube.com') }, icon('external'), 'My browser'), pair = el('div', { class:'ytpair' }); open.replaceWith(pair); pair.append(open, mineBtn); new MutationObserver(() => pair.hidden = open.hidden).observe(open, { attributes:true, attributeFilter:['hidden'] }); pair.hidden = open.hidden; }
     let polling = false;
     every(1000, async () => { if (polling || busy) return; polling = true; await run(); polling = false; });
   }
@@ -266,7 +266,7 @@ function render() { clearInterval(tick); body.replaceChildren(); views[me.type](
 $('#title').onchange = e => { data().title = e.target.value.trim(); commit(); };
 $('#color').onclick = () => api.pickColor(id);
 $('#gear').append(icon('gear')); $('#close').append(icon('close'));
-$('#gear').onclick = () => me.type === 'clock' ? api.panelAt('clocks', id) : me.type === 'custom' ? api.panelAt('wstudio') : me.type === 'launcher' ? api.panelAt('fstudio') : me.type === 'dock' ? api.panelAt('dock') : api.panel();
+$('#gear').onclick = () => !me ? 0 : me.type === 'clock' ? api.panelAt('clocks', id) : me.type === 'custom' ? api.panelAt('wstudio') : me.type === 'launcher' ? api.panelAt('fstudio') : me.type === 'dock' ? api.panelAt('dock') : api.panel();
 $('#close').onclick = () => api.remove(id); $('#close').title = 'Remove this widget';
 // drag from the title bar, or from any empty part of a simple widget. The mouse stays visible to the page, so buttons always show up.
 const BUSY = ['launcher','web','discord','wiki','files','notes','todo','folder','favorites','search','quick','dock'], HANDS = 'button,input,textarea,select,a,video,webview,label,[contenteditable],.line.seek,.menu,.sheet,.scroll,#grip,.tools';

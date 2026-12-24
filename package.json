@@ -1,6 +1,6 @@
 {
   "name": "lumipine",
-  "version": "18.0.0",
+  "version": "19.0.0",
   "private": true,
   "description": "Customizable desktop widgets for Windows: launcher, mods, music, RuneScape, anime and more.",
   "scripts": {

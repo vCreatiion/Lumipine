@@ -23,3 +23,4 @@ body:is([data-style=light],[data-shade=light]):not(.bare) .face-words b{color:co
 /* a store's own program sits exactly over this space */
 .dockzone{flex:1;min-height:0;display:grid;place-items:center;border-radius:18px;background:var(--lift);border:1px dashed var(--line);text-align:center} .dockzone>div{display:grid;justify-items:center;gap:10px;padding:20px;font-size:13px;color:var(--dim)} .dockzone b{font-size:16px;color:var(--fg)} .dockzone .row button{flex:none;height:34px;padding:0 15px;border-radius:12px}
 body.mock.clockface header{zoom:1!important;height:auto;width:auto;transform:none} body.clockface #card,body.clockface main{overflow:visible}
+.ytpair{display:flex;gap:6px;margin-top:6px} .ytpair[hidden]{display:none} .ytpair button{height:27px;padding:0 10px;font-size:12px;margin:0!important;white-space:nowrap} body[data-kind=ytmusic] .meta{min-width:0}

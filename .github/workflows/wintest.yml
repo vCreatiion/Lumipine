@@ -14,11 +14,5 @@ jobs:
         with:
           node-version: 24
       - run: npm ci && npm i --no-save playwright-core
-      - name: Install Steam
-        shell: pwsh
-        run: |
-          Invoke-WebRequest https://cdn.akamai.steamstatic.com/client/installer/SteamSetup.exe -OutFile s.exe
-          Start-Process ./s.exe -ArgumentList '/S' -Wait; Start-Process 'C:/Program Files (x86)/Steam/steam.exe'
-          foreach ($i in 1..40) { Start-Sleep 10; if (@(Get-Process steamwebhelper -ErrorAction SilentlyContinue).Count -gt 2) { "ready after $($i*10)s"; break } }; Start-Sleep 15
       - run: node wintest/real.js
-      - run: node wintest/steam.js
+      - run: node wintest/white.js
