@@ -1,0 +1,22 @@
+name: Windows look test
+on:
+  push:
+    branches: [windows-test]
+permissions:
+  contents: read
+jobs:
+  look:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci && npm i --no-save playwright-core
+      - run: node wintest/look.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots
+          path: wintest/out
