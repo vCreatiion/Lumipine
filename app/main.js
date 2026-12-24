@@ -35,7 +35,9 @@ function load() {
     for (const f of older) try { const x = JSON.parse(fs.readFileSync(f, 'utf8')), s = x.lumiBackup ? x.state : x; if (!Array.isArray(s.widgets) || !s.theme) continue; state = s; recovered = fs.statSync(f).mtimeMs; break; } catch {}
     state ||= structuredClone(DEFAULT);
   }
-  state.widgets = state.widgets.filter(w => SIZES[w.type]);
+  if (!state || typeof state !== 'object') state = structuredClone(DEFAULT);
+  state.theme = { ...DEFAULT.theme, ...state.theme };   // a settings file with parts missing still opens
+  state.widgets = (Array.isArray(state.widgets) ? state.widgets : []).filter(w => w && Object.hasOwn(SIZES, w.type));
   state.widgets.forEach(w => { w.w ||= SIZES[w.type][0]; w.h ||= SIZES[w.type][1]; w.data ||= {}; });
 }
 function writeNow() {   // written beside the old file and swapped in, so a crash or power cut can't leave half a file
