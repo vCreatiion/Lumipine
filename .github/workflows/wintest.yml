@@ -7,13 +7,17 @@ permissions:
 jobs:
   look:
     runs-on: windows-latest
-    timeout-minutes: 12
+    timeout-minutes: 14
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
       - run: npm ci && npm i --no-save playwright-core
-      - run: git fetch -q --depth 1 origin main && git worktree add -f ../m FETCH_HEAD && cp -r ../m/app oldapp
-        shell: bash
-      - run: node wintest/white.js
+      - name: Install Steam
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://cdn.akamai.steamstatic.com/client/installer/SteamSetup.exe -OutFile s.exe
+          Start-Process ./s.exe -ArgumentList '/S' -Wait; Get-ChildItem 'C:/Program Files (x86)/Steam' | Select-Object Name | Out-String
+      - run: node wintest/steam.js
+      - run: node wintest/real.js

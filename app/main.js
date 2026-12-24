@@ -105,6 +105,9 @@ function guard(win) {
   win.webContents.on('will-navigate', e => e.preventDefault());
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
 }
+// Widgets share one process, and Windows then forgets that a new see-through window is see-through and paints a white box behind it.
+// Asking for a clear background again once the page is there fixes that.
+function clear(win) { const c = () => { if (!win.isDestroyed()) win.setBackgroundColor('#00000000'); }, soon = () => { c(); setTimeout(c, 120); setTimeout(c, 900); }; for (const e of ['ready-to-show','show','focus','blur']) win.on(e, c); win.webContents.on('dom-ready', soon); win.webContents.on('did-finish-load', soon); }
 function openWidget(w) {
   desk.settle(w); if (w.type === 'dock') desk.dockBounds(w);
   const win = new BrowserWindow({ x:w.x, y:w.y, width:w.w, height:w.h, frame:false, transparent:true, backgroundColor:'#00000000', roundedCorners:false, minimizable:false, resizable:false,
@@ -112,9 +115,7 @@ function openWidget(w) {
   guard(win); win.stay = !!w.pin || w.type === 'dock';
   win.loadFile('widget.html', { query: { id: w.id } });
   win.once('ready-to-show', () => { win.showInactive(); if (layer.up() && winapi.ok()) winapi.top(winapi.handle(win), true); });
-  // Windows can paint a pale box behind a see-through window when it gains or loses focus; asking for a clear background again removes it
-  for (const e of ['focus','blur']) win.on(e, () => { if (!win.isDestroyed()) win.setBackgroundColor('#00000000'); });
-  win.on('minimize', () => win.restore());
+  clear(win); win.on('minimize', () => win.restore());
   win.on('moved', () => desk.moved(w, win)); const wc = win.webContents; wc.on('audio-state-changed', e => wc.audioOn = e.audible);
   win.on('closed', () => wins.delete(w.id));
   wins.set(w.id, win);
@@ -156,7 +157,7 @@ function overlay(again) {
   if (!want || sky.length || desk.resting()) return;
   for (const d of screen.getAllDisplays()) {
     const w = new BrowserWindow({ ...d.workArea, frame:false, transparent:true, resizable:false, focusable:false, skipTaskbar:true, hasShadow:false, show:false, webPreferences:webPrefs() }); sky.push(w);
-    w.setIgnoreMouseEvents(true); guard(w); w.loadFile('overlay.html'); w.once('ready-to-show', () => { if (w.isDestroyed()) return; w.showInactive(); wins.forEach(x => x.moveTop()); });
+    w.setIgnoreMouseEvents(true); guard(w); clear(w); w.loadFile('overlay.html'); w.once('ready-to-show', () => { if (w.isDestroyed()) return; w.showInactive(); wins.forEach(x => x.moveTop()); });
   }
 }
 function trayMenu() {
@@ -176,7 +177,7 @@ let quickBar;
 function quickLaunch() {
   if (quickBar) { quickBar.isVisible() ? quickBar.hide() : showQuick(); return; }
   quickBar = new BrowserWindow({ width:720, height:520, frame:false, transparent:true, resizable:false, maximizable:false, fullscreenable:false, skipTaskbar:true, hasShadow:false, alwaysOnTop:true, show:false, webPreferences:webPrefs() });
-  guard(quickBar); quickBar.loadFile('quick.html'); quickBar.once('ready-to-show', showQuick); quickBar.on('blur', () => quickBar?.hide()); quickBar.on('closed', () => quickBar = null);
+  guard(quickBar); clear(quickBar); quickBar.loadFile('quick.html'); quickBar.once('ready-to-show', showQuick); quickBar.on('blur', () => quickBar?.hide()); quickBar.on('closed', () => quickBar = null);
 }
 function showQuick() { const a = screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workArea; quickBar.setPosition(Math.round(a.x + (a.width - 720) / 2), Math.round(a.y + a.height * .16)); quickBar.show(); quickBar.focus(); quickBar.webContents.send('quick'); }
 ipcMain.on('quickHide', () => quickBar?.hide());
