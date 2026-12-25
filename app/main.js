@@ -12,10 +12,10 @@ app.setName('Lumipine');
 // widgets share one page process instead of having one each, and no spare one is kept waiting; saves a lot of memory
 app.commandLine.appendSwitch('process-per-site');
 app.commandLine.appendSwitch('disable-features', 'SpareRendererForSitePerProcess');
-const winapi = require('./winapi'), layer = require('./layer'), dockin = require('./dockin');
+const winapi = require('./winapi'), layer = require('./layer'), dockin = require('./dockin'), hub = require('./hub');
 const modman = require('./modman'), runeplug = require('./runeplug'), catalog = require('./catalog'), runewiki = require('./runewiki');
 const studio = require('./studio'), hotkeys = require('./hotkeys'), desk = require('./desk');
-const SIZES = { dock:[600,130], custom:[336,216], weather:[345,186], calendar:[323,240], search:[552,88], quick:[336,228], battery:[332,160], favorites:[554,157], gallery:[352,156], lofi:[400,600], clock:[300,170], notes:[280,260], todo:[280,320], folder:[340,260], system:[280,230], countdown:[280,180], photo:[320,240], spotify:[360,280], ytmusic:[360,280], launcher:[880,580], web:[640,460], claude:[260,210], rune:[400,640], wiki:[440,640], discord:[900,640], applemusic:[360,280] };
+const SIZES = { clips:[480,400], dock:[600,130], custom:[336,216], weather:[345,186], calendar:[323,240], search:[552,88], quick:[336,228], battery:[332,160], favorites:[554,157], gallery:[352,156], lofi:[400,600], clock:[300,170], notes:[280,260], todo:[280,320], folder:[340,260], system:[280,230], countdown:[280,180], photo:[320,240], spotify:[360,280], ytmusic:[360,280], launcher:[880,580], web:[640,460], claude:[260,210], rune:[400,640], wiki:[440,640], discord:[900,640], applemusic:[360,280] };
 const DEFAULT = { theme:{ style:'glass', accent:'#7c6cff', opacity:0.88, radius:20 }, locked:false, onTop:false, widgets:[
   { id:'w1', type:'clock', x:40, y:40 }, { id:'w2', type:'folder', x:360, y:40 }, { id:'w3', type:'todo', x:40, y:230 } ] };
 let state, file, tray, panel, saveTimer, quitting = false, pickFor = null;
@@ -46,7 +46,7 @@ function writeNow() {   // written beside the old file and swapped in, so a cras
   const fd = fs.openSync(file + '.tmp', 'w'); try { fs.writeFileSync(fd, text); fs.fsyncSync(fd); } finally { fs.closeSync(fd); } fs.renameSync(file + '.tmp', file);
 }
 function save() { clearTimeout(saveTimer); saveTimer = setTimeout(writeNow, 250); }
-const webPrefs = type => ({ webviewTag: type === 'web' || type === 'ytmusic' || type === 'discord' || type === 'launcher', preload: path.join(__dirname, 'preload.js'), backgroundThrottling: !['lofi','rune'].includes(type), contextIsolation: true, nodeIntegration: false });
+const webPrefs = type => ({ webviewTag: type === 'panel' || type === 'clips' || type === 'web' || type === 'ytmusic' || type === 'discord' || type === 'launcher', preload: path.join(__dirname, 'preload.js'), backgroundThrottling: !['lofi','rune'].includes(type), contextIsolation: true, nodeIntegration: false });
 // Web pages get no access to the app: no preload, no Node, sandboxed, and no camera, microphone or location.
 app.on('web-contents-created', (e, contents) => {
   contents.on('will-attach-webview', (ev, prefs, params) => {
@@ -122,7 +122,7 @@ function openWidget(w) {
 }
 function openPanel() {
   if (panel) { panel.show(); panel.focus(); return; }
-  panel = new BrowserWindow({ width:1320, height:Math.min(900, screen.getPrimaryDisplay().workArea.height - 40), minWidth:820, minHeight:520, title:'Lumipine', backgroundColor:'#0f1020', autoHideMenuBar:true, icon:path.join(__dirname,'icon.png'), webPreferences:{ ...webPrefs(), partition:'persist:panel' } });   // its own process, so closing it gives all its memory back
+  panel = new BrowserWindow({ width:1320, height:Math.min(900, screen.getPrimaryDisplay().workArea.height - 40), minWidth:820, minHeight:520, title:'Lumipine', backgroundColor:'#0f1020', autoHideMenuBar:true, icon:path.join(__dirname,'icon.png'), webPreferences:{ ...webPrefs('panel'), partition:'persist:panel' } });   // its own process, so closing it gives all its memory back
   guard(panel); panel.loadFile('panel.html'); panel.on('closed', () => { panel = null; clearTimeout(openPanel.t); openPanel.t = setTimeout(() => { for (const w of wins.values()) if (!w.isDestroyed()) w.webContents.send('tidy'); }, 3000); });
   panel.on('close', e => {
     if (quitting || state.closeAction === 'tray') return;
@@ -188,12 +188,12 @@ function openAt(page, id) { panelAt = [page, id]; openPanel(); panel.webContents
 ipcMain.on('panelAt', (e, page, id) => openAt(String(page), id)); ipcMain.handle('panelWhere', () => { const w = panelAt; panelAt = null; return w; });
 // change some of a widget's own settings from the control panel; the widget redraws itself
 ipcMain.on('patch', (e, id, p) => { const w = find(id); if (!w || !p || typeof p !== 'object') return; for (const [k, v] of Object.entries(p)) if (/^[a-z]\w{0,20}$/i.test(k)) v == null ? delete w.data[k] : w.data[k] = v; save(); wins.get(id)?.webContents.send('patch', p); broadcast(); });
-const TITLES = { dock:'Dock', custom:'My design', weather:'Weather', calendar:'Calendar', search:'Search', quick:'Quick Actions', battery:'Battery', favorites:'Favorites', gallery:'Slideshow', lofi:'Lofi Radio', discord:'Discord', applemusic:'Apple Music', ytmusic:'YouTube Music', rune:'RuneLite', wiki:'RuneScape Wiki', claude:'Claude', web:'Web', launcher:'Launcher', spotify:'Spotify', clock:'Clock', folder:'Folder', todo:'To-do', notes:'Notes', system:'System', countdown:'Countdown', photo:'Photo' };
+const TITLES = { clips:'Game Clips', dock:'Dock', custom:'My design', weather:'Weather', calendar:'Calendar', search:'Search', quick:'Quick Actions', battery:'Battery', favorites:'Favorites', gallery:'Slideshow', lofi:'Lofi Radio', discord:'Discord', applemusic:'Apple Music', ytmusic:'YouTube Music', rune:'RuneLite', wiki:'RuneScape Wiki', claude:'Claude', web:'Web', launcher:'Launcher', spotify:'Spotify', clock:'Clock', folder:'Folder', todo:'To-do', notes:'Notes', system:'System', countdown:'Countdown', photo:'Photo' };
 // asks first only when something the person made would go with it; anything can be brought back with Undo
 async function removeWidget(id) {
   const w = find(id); if (!w) return; const d = w.data, made = d.text?.trim() || d.tasks?.length || d.items?.length || d.folders?.some(f => f.id !== 'fav' || f.items?.length) || d.space;
   if (made) { const r = await dialog.showMessageBox({ type:'question', buttons:['Keep it','Remove'], defaultId:1, cancelId:0, noLink:true, title:'Lumipine', message:`Remove ${d.title || TITLES[w.type]}?`, detail:'Your actual files and games are not touched, and you can bring it back with Undo remove.' }); if (r.response !== 1) return; }
-  if (!find(id)) return; if (dockin.on() && w.type === 'launcher') dockin.leave(); state.widgets = state.widgets.filter(x => x.id !== id); state.removed = [...(state.removed || []), JSON.parse(JSON.stringify(w))].slice(-10); wins.get(id)?.destroy(); save(); broadcast(); trayMenu();
+  if (!find(id)) return; dockin.leave(wins.get(id) || {}); state.widgets = state.widgets.filter(x => x.id !== id); state.removed = [...(state.removed || []), JSON.parse(JSON.stringify(w))].slice(-10); wins.get(id)?.destroy(); save(); broadcast(); trayMenu();
 }
 const ACT = {
   find:id => { const w = find(id); if (!w) return; if (desk.resting()) desk.wake(); desk.settle(w, true); const win = wins.get(id); if (!win) return openWidget(w); win.showInactive(); win.moveTop(); win.webContents.send('flash'); },
@@ -436,15 +436,28 @@ ipcMain.handle('stores', () => Object.keys(STORE).filter(storeHas));
 ipcMain.handle('storeAct', async (e, k, act, gameId) => { const s = Object.hasOwn(STORE, k) && STORE[k]; if (!s) return ''; if (!storeHas(k)) return 'missing'; let link = act === 'open' ? s.open : Object.hasOwn(s.acts, act) ? s.acts[act] : null; if (!link) return ''; if (link.includes('#')) { if (!/^\d+$/.test(gameId)) return ''; link = link.replace('#', gameId); } await shell.openExternal(link); return ''; });
 // the store's real window, laid right over the launcher widget
 // a store's own signed-in program, held inside the launcher's page
-const ROOM = { steam:[1010,600], epic:[1000,620], gog:[1000,620], ubi:[1000,620], ea:[1000,640], bnet:[960,620] };
+const ROOM = { discord:[960,560], browser:[560,420], steam:[1010,600], epic:[1000,620], gog:[1000,620], ubi:[1000,620], ea:[1000,640], bnet:[960,620] };
+function roomFor(win, w, k, rect) {   // programs have a smallest size; make the widget big enough for it
+  const need = ROOM[k]; let dw = Math.max(0, need[0] - rect.w), dh = Math.max(0, need[1] - rect.h);
+  if ((dw || dh) && winapi.ok() && !win.full) { const b = win.getBounds(), a = screen.getDisplayMatching(b).workArea; win.before ||= { w:w.w, h:w.h }; const nw = Math.min(a.width, b.width + dw), nh = Math.min(a.height, b.height + dh); win.setBounds({ x:Math.max(a.x, Math.min(b.x, a.x + a.width - nw)), y:Math.max(a.y, Math.min(b.y, a.y + a.height - nh)), width:nw, height:nh }); rect = { ...rect, w:rect.w + nw - b.width, h:rect.h + nh - b.height }; }
+  return rect;
+}
 ipcMain.handle('dockShow', async (e, k, act, rect) => {
   const s = Object.hasOwn(STORE, k) && STORE[k], win = BrowserWindow.fromWebContents(e.sender), w = state.widgets.find(x => wins.get(x.id) === win); if (!s || !w || !(rect?.w > 0)) return ''; if (!storeHas(k)) return 'missing';
-  const link = Object.hasOwn(s.acts, act) && !s.acts[act].includes('#') ? s.acts[act] : s.open, need = ROOM[k]; let dw = Math.max(0, need[0] - rect.w), dh = Math.max(0, need[1] - rect.h);
-  if ((dw || dh) && winapi.ok() && !win.full) { const b = win.getBounds(), a = screen.getDisplayMatching(b).workArea; win.before ||= { w:w.w, h:w.h }; const nw = Math.min(a.width, b.width + dw), nh = Math.min(a.height, b.height + dh); win.setBounds({ x:Math.max(a.x, Math.min(b.x, a.x + a.width - nw)), y:Math.max(a.y, Math.min(b.y, a.y + a.height - nh)), width:nw, height:nh }); rect = { ...rect, w:rect.w + nw - b.width, h:rect.h + nh - b.height }; }
-  return dockin.show({ win, key:k, apps:s.apps, link, rect });
+  const link = Object.hasOwn(s.acts, act) && !s.acts[act].includes('#') ? s.acts[act] : s.open, r = roomFor(win, w, k, rect);
+  return dockin.show({ win, key:k, apps:s.apps, link, rect:r });
+});
+// Discord and the user's own browser, already signed in, held inside their widgets
+const DISCORD = 'discord,discordptb,discordcanary';
+ipcMain.handle('dockApp', async (e, k, url, rect) => {
+  const win = BrowserWindow.fromWebContents(e.sender), w = state.widgets.find(x => wins.get(x.id) === win); if (!w || !['discord','web','ytmusic'].includes(w.type)) return ''; if (k === 'has') return { discord:!!app.getApplicationNameForProtocol('discord://'), open:dockin.running(DISCORD), can:winapi.ok() }; if (!(rect?.w > 0)) return '';
+  if (k === 'discord') { if (!app.getApplicationNameForProtocol('discord://')) return 'missing'; return dockin.show({ win, key:k, apps:DISCORD, link:'discord://', rect:roomFor(win, w, k, rect) }); }
+  if (k !== 'browser' || !/^https?:\/\//i.test(url)) return ''; const href = new URL(url).href, b = await addons.defaultBrowser(); if (!b) return 'missing';
+  let exe = path.basename(b.exe).replace(/\.exe$/i, '').toLowerCase(); if (exe === 'launcher') exe = 'opera'; const args = exe === 'firefox' ? ['-new-window', href] : exe === 'opera' ? ['--new-window', href] : ['--app=' + href];
+  return dockin.show({ win, key:k, apps:exe, alone:true, rect:roomFor(win, w, k, rect), start:() => new Promise((ok, no) => { const c = spawn(b.exe, args, { detached:true, stdio:'ignore' }); c.on('error', no); c.on('spawn', () => { c.unref(); ok(); }); }) });
 });
 ipcMain.on('dockMove', (e, rect) => { const win = BrowserWindow.fromWebContents(e.sender); if (win && ['x','y','w','h'].every(k => Number.isFinite(rect?.[k]))) dockin.move(win, rect); });
-ipcMain.on('dockLeave', e => { const win = BrowserWindow.fromWebContents(e.sender), w = state.widgets.find(x => wins.get(x.id) === win); if (!win) return; if (dockin.on()) dockin.leave(); if (win.before && w && !win.full) { const b = win.getBounds(); w.w = win.before.w; w.h = win.before.h; win.setBounds({ x:b.x, y:b.y, width:w.w, height:w.h }); save(); } delete win.before; });
+ipcMain.on('dockLeave', e => { const win = BrowserWindow.fromWebContents(e.sender), w = state.widgets.find(x => wins.get(x.id) === win); if (!win) return; dockin.leave(win); if (win.before && w && !win.full) { const b = win.getBounds(); w.w = win.before.w; w.h = win.before.h; win.setBounds({ x:b.x, y:b.y, width:w.w, height:w.h }); save(); } delete win.before; });
 ipcMain.handle('launchers', () => Object.keys(OTHER).filter(n => app.getApplicationNameForProtocol(OTHER[n])));
 ipcMain.on('openLauncher', (e, n) => { const own = { steam:'steam://open/games', epic:'com.epicgames.launcher://store/library' }; if (Object.hasOwn(own, n)) shell.openExternal(own[n]); else if (Object.hasOwn(OTHER, n)) shell.openExternal(OTHER[n]); });
 ipcMain.handle('addons', () => {
@@ -584,10 +597,11 @@ else {
     const ask = async (props, extra = {}) => (await dialog.showOpenDialog({ properties:props, ...extra })).filePaths?.[0];
     modman.init({ lib, state:() => state, save, data:app.getPath('userData'), downloads:() => app.getPath('downloads'), open:u => shell.openExternal(u), pickFolder:at => ask(['openDirectory'], { title:'Pick a folder', defaultPath:at }), pickFile:() => ask(['openFile'], { title:'Pick a mod you downloaded' }) });
     ipcMain.handle('wiki', async (e, action, p) => { if (!Object.hasOwn(runewiki.ACTIONS, action)) return; try { return await runewiki.ACTIONS[action](p && typeof p === 'object' ? p : {}); } catch (err) { if (!err.plain) console.error('wiki', action, err); return { error:err.plain ? err.message : "That didn't work. Try again." }; } });
+    ipcMain.handle('hub', (e, action, p) => hub.run(action, p));
     ipcMain.handle('watch', async (e, action, p) => { if (!Object.hasOwn(catalog.ACTIONS, action)) return; try { return await catalog.ACTIONS[action](p && typeof p === 'object' ? p : {}); } catch (err) { if (!err.plain) console.error('watch', action, err); return { error:err.plain ? err.message : "That didn't work. Try again." }; } });
     runeplug.init({ data:app.getPath('userData') }); ipcMain.handle('runePlug', async (e, action, p) => { if (!Object.hasOwn(runeplug.ACTIONS, action)) return; try { return await runeplug.ACTIONS[action](p && typeof p === 'object' ? p : {}); } catch (err) { if (!err.plain) console.error('runelite', action, err); return { error:err.plain ? err.message : "That didn't work. Try again." }; } });
     ipcMain.handle('mods', async (e, action, p) => { if (!Object.hasOwn(modman.ACTIONS, action)) return; try { const r = await modman.ACTIONS[action](p && typeof p === 'object' ? p : {}, m => { if (!e.sender.isDestroyed()) e.sender.send('modWork', m); }); if (action === 'folderOf') { if (r) shell.openPath(r); return true; } return r; } catch (err) { if (!err.plain) console.error('mods', action, err); return { error:err.plain ? err.message : "That didn't work. Try again." }; } });
-    layer.init({ wins, get state() { return state; }, resting:desk.resting }); dockin.init({ up:layer.up });
+    layer.init({ wins, get state() { return state; }, resting:desk.resting }); dockin.init({ up:layer.up }); hub.init({ get state() { return state; }, save });
     state.widgets.forEach(openWidget); overlay(); openPanel();
     tray = new Tray(nativeImage.createFromPath(path.join(__dirname,'icon-small.png')).resize({ width:32, height:32, quality:'best' }));
     tray.setToolTip('Lumipine');

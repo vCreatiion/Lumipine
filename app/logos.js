@@ -1,6 +1,7 @@
 // Lumipine's own widget logos: glowing glass tiles with a misty pine wood inside, in the style of the app icon.
 // f = solid shape, s = stroked shape, k = cut-out. All drawn for this app; none are other companies' logos.
 const GLYPHS = {
+  clips:'<rect class="f" x="13" y="18" width="38" height="28" rx="7"/><path class="k" d="M28 25.500v13a1 1 0 0 0 1.500.9l10.500-6.500a1 1 0 0 0 0-1.700l-10.500-6.500a1 1 0 0 0-1.500.8z"/><path class="c" d="M19 24v0M19 32v0M19 40v0" stroke-width="3.600"/>',
   dock:'<rect class="f" x="11" y="36" width="42" height="15" rx="6"/><rect class="k" x="16" y="40" width="7" height="7" rx="2.200"/><rect class="k" x="28.500" y="40" width="7" height="7" rx="2.200"/><rect class="k" x="41" y="40" width="7" height="7" rx="2.200"/><path class="s" stroke-width="4" d="M32 14v13m-6-5 6 6 6-6"/>',
   all:'<rect class="f" x="16.500" y="16" width="13.500" height="13.500" rx="4.200"/><rect class="f" x="34" y="16" width="13.500" height="13.500" rx="4.200"/><rect class="f" x="16.500" y="33.500" width="13.500" height="13.500" rx="4.200"/><rect class="f" x="34" y="33.500" width="13.500" height="13.500" rx="4.200"/>',
   pad:'<path class="f" d="M23 20h18c5 0 8 3.200 8.800 8l1.700 10.500c.8 5-4.700 8-8.200 4.300L38.500 38h-13l-4.800 4.800c-3.500 3.700-9 .7-8.200-4.300L14.200 28C15 23.200 18 20 23 20z"/><path class="c" d="M24 25.500v7M20.500 29h7" stroke-width="3"/><circle class="k" cx="37.500" cy="31.300" r="2.200"/><circle class="k" cx="42" cy="26.800" r="2.200"/>',

@@ -62,13 +62,27 @@ function webView() {
       el('button', { onclick:() => go(d.home || SITES[0][1]) }, 'Home'), el('button', { onclick:addonList }, 'Add-ons'), engine, el('button', { title:'Go back to using your default browser', onclick:() => { d.inside = false; commit(); render(); } }, 'Use my browser'), note),
     view);
 }
+// A real program held inside a widget: Discord, or the user's own browser.
+function appZone({ key, name, open, other }) {
+  const box = el('div', { class:'dockzone' }); let on = false; const room = () => { const r = box.getBoundingClientRect(); return { x:r.x, y:r.y, w:r.width, h:r.height }; }, say = (title, text, ...b) => box.replaceChildren(el('div', {}, el('b', {}, title), el('span', {}, text), el('div', { class:'row' }, ...b.filter(Boolean)))), again = () => el('button', { class:'playbig', onclick:() => z.show() }, icon('refresh'), 'Show it again');
+  new ResizeObserver(() => { if (on && box.isConnected) api.dockMove(room()); }).observe(box);
+  const z = { box, off:null, start:fn => say(name, 'It sits right here in the widget, signed in as you.', el('button', { class:'playbig', onclick:fn }, icon('play'), 'Show ' + name)), hide() { if (on) api.dockLeave(); on = false; },
+    async show(open2 = open) { on = true; z.last = open2; say(`Opening ${name}…`, 'It shows up right here, already signed in.', other); await new Promise(r => setTimeout(r, 60)); const r = await open2(room()); if (r === 'missing') { on = false; say(`${name} wasn't found`, 'It may not be installed on this PC.', other); } if (r === 'outside') { on = false; say(`${name} is open`, "It opened in its own window, because it can't sit in here on this PC.", other); } } };
+  appZone.now = z; z.heard = m => { if (m.key !== key || !on) return; if (m.state === 'slow') say(`${name} is still starting`, 'It may be updating. It moves in here when it is ready.', other); if (m.state === 'closed' || m.state === 'none') { on = false; if (z.closed) return z.closed(); say(m.state === 'closed' ? `${name} was closed` : `${name} didn't show a window`, 'Press the button to bring it back.', again(), other); } };
+  if (!appZone.ears) { appZone.ears = true; api.onDockin(m => appZone.now?.heard(m)); } return z;
+}
+// pages from the user's own browser, with their sign-ins and add-ons
+function mineHere(url, name, home) {
+  const z = appZone({ key:'browser', name, open:r => api.dockApp('browser', url, r) }), back = () => { z.hide(); page.remove(); }, page = el('div', { class:'minepage' }, el('div', { class:'webtop' }, el('button', { title:'Back', onclick:back }, icon('back'), home), el('span', { class:'gap' }), el('button', { title:'Give the page its own window', onclick:back }, icon('external'), 'Let go')), z.box);
+  z.closed = back; $('#card').append(page); z.show();
+}
 // The default view: a start page whose links open in the user's own default browser.
 function mineView() {
   const d = data();
   d.sites ||= SITES.map(([name, url]) => ({ name, url }));
   const title = el('div', { class:'mybrowser' }, 'Your default browser'), note = el('div', { class:'dim' });
-  api.defaultBrowser().then(n => { if (n) title.textContent = n; });
-  const open = async url => { note.textContent = 'Opening…'; note.textContent = await api.openMine(url) || ''; };
+  let browser = 'Your browser', can = false; api.defaultBrowser().then(n => { if (n) title.textContent = browser = n; }); api.dockApp('has').then(h => can = !!h?.can);
+  const open = async url => { if (can) return mineHere(url, browser, 'Start page'); note.textContent = 'Opening…'; note.textContent = await api.openMine(url) || ''; };
   const address = el('input', { class:'field big-search', placeholder:'Search or type a web address, then press Enter', spellcheck:false });
   address.onkeydown = e => { if (e.key === 'Enter' && address.value.trim()) { open(toUrl(address.value, d.engine)); address.value = ''; } };
   const tiles = el('div', { class:'dial' });
@@ -90,6 +104,6 @@ function mineView() {
     ...Object.entries(ENGINES).map(([k, [n]]) => el('option', { value:k }, n)));
   engine.value = d.engine || 'google';
   draw();
-  body.append(el('div', { class:'starthead' }, title, el('div', { class:'dim' }, 'Links open in your own browser')), el('label', { class:'searchbox' }, icon('search'), address), el('div', { class:'scroll' }, tiles), add, note,
+  body.append(el('div', { class:'starthead' }, title, el('div', { class:'dim' }, 'Pages open right here, with your sign-ins and add-ons')), el('label', { class:'searchbox' }, icon('search'), address), el('div', { class:'scroll' }, tiles), add, note,
     el('div', { class:'row' }, engine, el('button', { title:'Show pages inside the widget instead', onclick:() => { d.inside = true; commit(); render(); } }, 'Browse inside widget')));
 }

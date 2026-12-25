@@ -34,7 +34,7 @@ function block(b, trusted) {
 }
 const design = (d = {}, trusted) => ({ w:num(d?.w, 120, 1400, 320), h:num(d?.h, 80, 1000, 200), bg:one(d?.bg, ['theme','color','none']), color:hex(d?.color, '#101626'), blocks:(Array.isArray(d?.blocks) ? d.blocks : []).slice(0, 60).map(b => block(b, trusted)).filter(Boolean) });
 // A whole desktop setup. Only looks and positions are kept: never notes, tasks, shortcuts, cities, file paths or account details.
-const WIDGETS = ['dock','clock','notes','todo','folder','system','countdown','photo','spotify','launcher','web','claude','rune','wiki','discord','applemusic','ytmusic','lofi','weather','calendar','search','quick','battery','favorites','gallery','custom'];
+const WIDGETS = ['dock','clips','clock','notes','todo','folder','system','countdown','photo','spotify','launcher','web','claude','rune','wiki','discord','applemusic','ytmusic','lofi','weather','calendar','search','quick','battery','favorites','gallery','custom'];
 const FACES = ['classic','arc','stack','analog','rings','flip','neon','words','dots','orbit','world','glass'];
 function widgetLooks(d = {}) { const o = {}; for (const k of ['look','scene','version','design','record']) if (word(d?.[k])) o[k] = word(d[k]); if (FACES.includes(d?.face)) o.face = d.face; if (['bottom','top','left','right'].includes(d?.side)) o.side = d.side; for (const k of ['h24','seconds','bare','shut']) if (d?.[k] === true) o[k] = true; return o; }
 const layout = (l = {}) => ({ preset:one(l?.preset, ['','emerald','sakura']), theme:theme({ ...l?.theme, folder:undefined, picture:l?.theme?.picture }), folder:folder(l?.folder || {}), sync:one(l?.sync, ['','same','shades']), w:num(l?.w, 800, 8000, 1920), h:num(l?.h, 500, 5000, 1040),

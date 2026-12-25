@@ -30,7 +30,7 @@ PAGE.gallery = () => {
       latest.beforeTheme ? btn('Undo', () => api.studio('themeUndo'), 'back') : null, btn('Save my current look', () => ask('Name this theme', [['name', 'Name', 'My theme']], v => api.studio('themeSave', v.name).then(() => say('Theme saved.'))), 'plus', 'main')),
     el('label', { class:'tick' }, el('input', { type:'checkbox', checked:restyle, onchange:e => restyle = e.target.checked }), 'Also restyle my launcher folders'), syncBox(),
     ...(latest.themes.length ? [el('h2', {}, 'Yours'), cards(latest.themes, true)] : []), el('h2', {}, 'Ready to use'), cards(shipped.filter(x => x.kind === 'theme')),
-    el('div', { class:'layoutrow' }, btn('Find more in the Marketplace', () => open('community'), 'web'), btn('Open a theme file', importFile, 'folder')));
+    el('div', { class:'layoutrow' }, btn('Find more in the Marketplace', () => { comTab = 'made'; open('community'); }, 'web'), btn('Open a theme file', importFile, 'folder')));
 };
 async function importFile() { const r = await api.studio('import'); if (!r) return; if (r.error) return say(r); if (r.backup) return askBackup(r); say(`Added "${r.name}".`); open({ theme:'gallery', widget:'library', icon:'library', folder:'library', layout:'library' }[r.kind]); }
 

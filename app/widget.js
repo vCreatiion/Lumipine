@@ -86,13 +86,13 @@ function musicView(kind) {
       el('div', { class:'progress' }, at, track, len),
       el('div', { class:'controls' }, button('prev', 'Previous song', 'prev'), jump('rewind', 'Back 10 seconds', -10), play, jump('forward', 'Forward 10 seconds', 10), button('next', 'Skip song', 'next')),
       el('div', { class:'vol' }, mute, vol, design), note);
-    if (kind === 'ytmusic') { open.replaceChildren(icon('play'), 'Play it here'); body.querySelector('.vol').append(el('button', { class:'ythere', title:'Browse YouTube Music in this widget', onclick:() => ytHere(true) }, icon('search'))); const mineBtn = el('button', { class:'ytmine', title:'Uses the browser you are signed in to', onclick:() => api.open('https://music.youtube.com') }, icon('external'), 'My browser'), pair = el('div', { class:'ytpair' }); open.replaceWith(pair); pair.append(open, mineBtn); new MutationObserver(() => pair.hidden = open.hidden).observe(open, { attributes:true, attributeFilter:['hidden'] }); pair.hidden = open.hidden; }
+    if (kind === 'ytmusic') { open.replaceChildren(icon('play'), 'Play it here'); body.querySelector('.vol').append(el('button', { class:'ythere', title:'Browse YouTube Music in this widget', onclick:() => ytHere(true) }, icon('search'))); const mineBtn = el('button', { class:'ytmine', title:'Uses the browser you are signed in to', onclick:ytMine }, icon('external'), 'My browser'), pair = el('div', { class:'ytpair' }); open.replaceWith(pair); pair.append(open, mineBtn); new MutationObserver(() => pair.hidden = open.hidden).observe(open, { attributes:true, attributeFilter:['hidden'] }); pair.hidden = open.hidden; }
     let polling = false;
     every(1000, async () => { if (polling || busy) return; polling = true; await run(); polling = false; });
   }
 
 // YouTube Music inside the widget. The page stays loaded behind the controls, so the music keeps playing when you go back to them.
-let ytPage = null;
+let ytPage = null; const ytMine = async () => { const h = await api.dockApp('has'); h?.can ? mineHere('https://music.youtube.com', 'YouTube Music', 'Controls') : api.open('https://music.youtube.com'); };
 function ytHere(on) {
   if (on && !ytPage) {
     const view = el('webview', { class:'page', partition:'persist:web', allowpopups:'', src:'https://music.youtube.com' }), wait = el('div', { class:'webwait' }, 'Loading YouTube Music…'), nav = (g, t, fn) => el('button', { title:t, onclick:fn }, icon(g));
@@ -103,7 +103,7 @@ function ytHere(on) {
 }
 const views = {
   custom: () => customView(),
-  discord: () => discordView(),
+  discord: () => discordView(), clips: () => clipsView(),
   lofi: () => lofiView(),
   rune: () => runeView(), wiki: () => wikiView(),
   claude() {
@@ -269,7 +269,7 @@ $('#gear').append(icon('gear')); $('#close').append(icon('close'));
 $('#gear').onclick = () => !me ? 0 : me.type === 'clock' ? api.panelAt('clocks', id) : me.type === 'custom' ? api.panelAt('wstudio') : me.type === 'launcher' ? api.panelAt('fstudio') : me.type === 'dock' ? api.panelAt('dock') : api.panel();
 $('#close').onclick = () => api.remove(id); $('#close').title = 'Remove this widget';
 // drag from the title bar, or from any empty part of a simple widget. The mouse stays visible to the page, so buttons always show up.
-const BUSY = ['launcher','web','discord','wiki','files','notes','todo','folder','favorites','search','quick','dock'], HANDS = 'button,input,textarea,select,a,video,webview,label,[contenteditable],.line.seek,.menu,.sheet,.scroll,#grip,.tools';
+const BUSY = ['launcher','clips','web','discord','wiki','files','notes','todo','folder','favorites','search','quick','dock'], HANDS = 'button,input,textarea,select,a,video,webview,label,[contenteditable],.line.seek,.menu,.sheet,.scroll,#grip,.tools';
 let hold = null;
 function mayGrab(t) { if (state.locked || document.body.classList.contains('full') || me.type === 'dock') return false; const inHead = t.closest('header'); if (t.id === 'title') return document.activeElement !== t; if (t.closest(HANDS)) return false; if (inHead) return true; if (BUSY.includes(me.type)) return false; for (let n = t; n && n !== document.body; n = n.parentElement) if (n.onclick || n.tabIndex >= 0 || getComputedStyle(n).cursor === 'pointer') return false; return true; }
 document.addEventListener('pointerdown', e => { if (e.button || !me || !mayGrab(e.target)) return; hold = { x:e.screenX, y:e.screenY, id:e.pointerId, on:false, t:e.target }; });
