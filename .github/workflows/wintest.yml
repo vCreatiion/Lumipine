@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   look:
-    runs-on: windows-11-arm
+    runs-on: windows-latest
     timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
@@ -15,7 +15,4 @@ jobs:
           node-version: 24
           architecture: x64
       - run: npm ci && npm i --no-save playwright-core
-      - run: choco install vigembus -y --no-progress | Select-Object -Last 3
-        shell: pwsh
-      - run: node wintest/ds4.js
-      - run: node wintest/hidload.js
+      - run: node wintest/start.js

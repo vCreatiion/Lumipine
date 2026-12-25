@@ -120,10 +120,21 @@ function openWidget(w) {
   win.on('closed', () => wins.delete(w.id));
   wins.set(w.id, win);
 }
-function openPanel() {
+// the opening animation, on a real start only: not when Windows starts Lumipine by itself
+let intro = null; const LOGIN = ['--at-login'], atLogin = process.argv.includes('--at-login');
+function playIntro(then) {
+  if (intro) return; let went = false; const go = () => { if (went) return; went = true; clearTimeout(safety); then?.(); }, d = screen.getDisplayNearestPoint(screen.getCursorScreenPoint()), t = state.start || {}, safety = setTimeout(() => { go(); intro?.destroy(); }, 15000);
+  intro = new BrowserWindow({ ...d.bounds, frame:false, show:false, fullscreen:true, skipTaskbar:true, alwaysOnTop:true, resizable:false, backgroundColor:'#010409', icon:path.join(__dirname,'icon.png'), webPreferences:{ ...webPrefs(), backgroundThrottling:false, partition:'intro' } }); guard(intro);   // its own process, gone again when it ends
+  intro.loadFile('intro.html', { query:{ vol:String(t.sound === false ? 0 : t.volume ?? .7), tint:String(state.theme.accent || '').replace('#', '') } }); intro.once('ready-to-show', () => { intro.show(); intro.focus(); }); intro.on('closed', () => { intro = null; go(); }); intro.webContents.on('render-process-gone', () => intro?.destroy());
+  playIntro.end = () => { go(); setTimeout(() => intro?.destroy(), then ? 350 : 0); };
+}
+ipcMain.on('introDone', e => { if (intro && e.sender === intro.webContents) playIntro.end?.(); });
+ipcMain.handle('start', (e, a, p) => { const t = state.start ||= {}; if (a === 'play') { playIntro(); return true; } if (a === 'set' && p && typeof p === 'object') { for (const k of ['intro','sound','full']) if (k in p) t[k] = !!p[k]; if (Number.isFinite(p.volume)) t.volume = Math.min(1, Math.max(0, p.volume)); save(); } return { intro:t.intro !== false, sound:t.sound !== false, full:t.full !== false, volume:t.volume ?? .7 }; });
+ipcMain.on('panelWin', (e, a) => { if (!panel || e.sender !== panel.webContents) return; if (a === 'full') panel.setFullScreen(!panel.isFullScreen()); if (a === 'window') panel.setFullScreen(false); if (a === 'min') panel.minimize(); if (a === 'close') panel.close(); });
+function openPanel(full) {
   if (panel) { panel.show(); panel.focus(); return; }
   panel = new BrowserWindow({ width:1320, height:Math.min(900, screen.getPrimaryDisplay().workArea.height - 40), minWidth:820, minHeight:520, title:'Lumipine', backgroundColor:'#0f1020', autoHideMenuBar:true, icon:path.join(__dirname,'icon.png'), webPreferences:{ ...webPrefs('panel'), partition:'persist:panel' } });   // its own process, so closing it gives all its memory back
-  guard(panel); panel.loadFile('panel.html'); panel.on('closed', () => { panel = null; clearTimeout(openPanel.t); openPanel.t = setTimeout(() => { for (const w of wins.values()) if (!w.isDestroyed()) w.webContents.send('tidy'); }, 3000); });
+  guard(panel); const tellFull = () => { if (panel && !panel.isDestroyed()) panel.webContents.send('panelFull', panel.isFullScreen()); }; for (const ev of ['enter-full-screen','leave-full-screen']) panel.on(ev, tellFull); panel.webContents.on('did-finish-load', tellFull); if (full === true) panel.setFullScreen(true); panel.loadFile('panel.html'); panel.on('closed', () => { panel = null; clearTimeout(openPanel.t); openPanel.t = setTimeout(() => { for (const w of wins.values()) if (!w.isDestroyed()) w.webContents.send('tidy'); }, 3000); });
   panel.on('close', e => {
     if (quitting || state.closeAction === 'tray') return;
     e.preventDefault();
@@ -324,10 +335,10 @@ ipcMain.on('settings', (e, p) => {
   if (['','light','dark','auto'].includes(p.shade)) state.shade = p.shade;
   if ('locked' in p) state.locked = !!p.locked;
   if ('onTop' in p) { state.onTop = !!p.onTop; wins.forEach(w => w.setAlwaysOnTop(state.onTop)); }
-  if ('startup' in p) app.setLoginItemSettings({ openAtLogin: !!p.startup });
+  if ('startup' in p) { app.setLoginItemSettings({ openAtLogin:false }); app.setLoginItemSettings({ openAtLogin:!!p.startup, args:LOGIN }); };
   overlay(); save(); broadcast();
 });
-ipcMain.handle('startup', () => app.getLoginItemSettings().openAtLogin);
+ipcMain.handle('startup', () => app.getLoginItemSettings({ args:LOGIN }).openAtLogin || app.getLoginItemSettings().openAtLogin);
 ipcMain.handle('pick', async (e, kind) => {
   const props = kind === 'folder' ? ['openDirectory'] : ['openFile','multiSelections'];
   const filters = kind === 'image' || kind === 'images' ? [{ name:'Pictures', extensions:['png','jpg','jpeg','gif','webp','bmp'] }]
@@ -588,22 +599,22 @@ ipcMain.handle('stats', () => {
 
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
-  app.on('second-instance', openPanel);
+  app.on('second-instance', () => openPanel());
   app.whenReady().then(async () => {
     guardBrowsing(); guardDiscord(); app.setAppUserModelId('Lumipine'); load(); for (const a of state.addons || []) await loadAddon(a); studio.init({ get state() { return state; }, setWidgets:list => state.widgets = list, save, broadcast, reopen, addWidget, preset:setPreset, overlay, tray:trayMenu, reload:id => wins.get(id)?.webContents.send('looks', find(id)?.data.space), hotkeys, SIZES, recovered:() => recovered, fresh:() => structuredClone(DEFAULT), workArea:() => screen.getPrimaryDisplay().workArea, wins, drop:id => { state.widgets = state.widgets.filter(x => x.id !== id); wins.get(id)?.destroy(); } });
     desk.init({ get state() { return state; }, wins, save, broadcast, overlay, open:openWidget, tray:trayMenu, lib, reload:() => { for (const w of state.widgets) if (['launcher','dock','folder','favorites'].includes(w.type)) wins.get(w.id)?.reload(); },
       shut:() => { panel?.destroy(); quickBar?.destroy(); sky.forEach(w => w.destroy()); sky = []; spotify.stop(); }, tell:(title, content) => { try { tray.displayBalloon({ title, content, icon:nativeImage.createFromPath(path.join(__dirname, 'icon.png')), iconType:'custom' }); } catch {} } });
     ipcMain.handle('desk', async (e, action, p) => { if (!Object.hasOwn(desk.ACTIONS, action)) return; try { return await desk.ACTIONS[action](p, BrowserWindow.fromWebContents(e.sender)); } catch (err) { console.error('desk', action, err); return { error:"That didn't work." }; } });
     const ask = async (props, extra = {}) => (await dialog.showOpenDialog({ properties:props, ...extra })).filePaths?.[0];
-    modman.init({ lib, state:() => state, save, data:app.getPath('userData'), downloads:() => app.getPath('downloads'), open:u => shell.openExternal(u), pickFolder:at => ask(['openDirectory'], { title:'Pick a folder', defaultPath:at }), pickFile:() => ask(['openFile'], { title:'Pick a mod you downloaded' }) });
-    ipcMain.handle('wiki', async (e, action, p) => { if (!Object.hasOwn(runewiki.ACTIONS, action)) return; try { return await runewiki.ACTIONS[action](p && typeof p === 'object' ? p : {}); } catch (err) { if (!err.plain) console.error('wiki', action, err); return { error:err.plain ? err.message : "That didn't work. Try again." }; } });
+    modman.init({ lib, state:() => state, save, data:app.getPath('userData'), downloads:() => app.getPath('downloads'), tell:m => { for (const w of state.widgets) if (w.type === 'launcher') wins.get(w.id)?.webContents.send('modWork', m); const c = m.caught, f = m.found; try { tray?.displayBalloon({ title:c ? 'Mod installed' : 'Mod found in Downloads', content:c ? `${c.name} is in ${c.game}. Turn it off or remove it in the launcher's Mods tab.` : `${f.name}: ${f.why || 'open the launcher’s Mods tab to pick its game.'}`, icon:nativeImage.createFromPath(path.join(__dirname, 'icon.png')), iconType:'custom' }); } catch {} }, open:u => shell.openExternal(u), pickFolder:at => ask(['openDirectory'], { title:'Pick a folder', defaultPath:at }), pickFile:() => ask(['openFile'], { title:'Pick a mod you downloaded' }) });
+    modman.track(); ipcMain.handle('wiki', async (e, action, p) => { if (!Object.hasOwn(runewiki.ACTIONS, action)) return; try { return await runewiki.ACTIONS[action](p && typeof p === 'object' ? p : {}); } catch (err) { if (!err.plain) console.error('wiki', action, err); return { error:err.plain ? err.message : "That didn't work. Try again." }; } });
     ipcMain.handle('pads', (e, action, p) => pads.run(action, p, BrowserWindow.fromWebContents(e.sender)));
     ipcMain.handle('hub', (e, action, p) => hub.run(action, p));
     ipcMain.handle('watch', async (e, action, p) => { if (!Object.hasOwn(catalog.ACTIONS, action)) return; try { return await catalog.ACTIONS[action](p && typeof p === 'object' ? p : {}); } catch (err) { if (!err.plain) console.error('watch', action, err); return { error:err.plain ? err.message : "That didn't work. Try again." }; } });
     runeplug.init({ data:app.getPath('userData') }); ipcMain.handle('runePlug', async (e, action, p) => { if (!Object.hasOwn(runeplug.ACTIONS, action)) return; try { return await runeplug.ACTIONS[action](p && typeof p === 'object' ? p : {}); } catch (err) { if (!err.plain) console.error('runelite', action, err); return { error:err.plain ? err.message : "That didn't work. Try again." }; } });
     ipcMain.handle('mods', async (e, action, p) => { if (!Object.hasOwn(modman.ACTIONS, action)) return; try { const r = await modman.ACTIONS[action](p && typeof p === 'object' ? p : {}, m => { if (!e.sender.isDestroyed()) e.sender.send('modWork', m); }); if (action === 'folderOf') { if (r) shell.openPath(r); return true; } return r; } catch (err) { if (!err.plain) console.error('mods', action, err); return { error:err.plain ? err.message : "That didn't work. Try again." }; } });
     layer.init({ wins, get state() { return state; }, resting:desk.resting }); dockin.init({ up:layer.up }); pads.init({ get state() { return state; }, save, library:() => lib(), steamRoot:() => library.steamRoot(), send:m => { if (panel && !panel.isDestroyed()) panel.webContents.send('pads', m); } }); pads.start(); hub.init({ get state() { return state; }, save });
-    state.widgets.forEach(openWidget); overlay(); openPanel();
+    state.widgets.forEach(openWidget); overlay(); { const t = state.start || {}, big = !atLogin && !process.env.LUMIPINE_PLAIN; if (big && t.intro !== false) playIntro(() => openPanel(t.full !== false)); else openPanel(big && t.full !== false); }
     tray = new Tray(nativeImage.createFromPath(path.join(__dirname,'icon-small.png')).resize({ width:32, height:32, quality:'best' }));
     tray.setToolTip('Lumipine');
     trayMenu();
@@ -613,10 +624,12 @@ else {
     tray.on('click', () => desk.resting() ? desk.wake() : openPanel());
   });
   app.on('window-all-closed', () => {});
+  // older versions started with Windows without saying so; add the note so the opening does not play at every sign-in
+  if (process.platform === 'win32') app.whenReady().then(() => { if (app.getLoginItemSettings().openAtLogin && !app.getLoginItemSettings({ args:LOGIN }).openAtLogin) app.setLoginItemSettings({ openAtLogin:true, args:LOGIN }); });
   // the app used to be called Nebula Deck: move its "Start with Windows" entry over to the new name
   if (process.platform === 'win32') app.whenReady().then(() => {
     const run = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run';
-    execFile('reg', ['query', run, '/v', 'NebulaDeck'], { windowsHide:true }, err => { if (err) return; app.setLoginItemSettings({ openAtLogin:true }); execFile('reg', ['delete', run, '/v', 'NebulaDeck', '/f'], { windowsHide:true }, () => {}); });
+    execFile('reg', ['query', run, '/v', 'NebulaDeck'], { windowsHide:true }, err => { if (err) return; app.setLoginItemSettings({ openAtLogin:true, args:LOGIN }); execFile('reg', ['delete', run, '/v', 'NebulaDeck', '/f'], { windowsHide:true }, () => {}); });
   });
   app.on('before-quit', () => { quitting = true; pads.stop(); layer.stop(); dockin.leave(); hotkeys.stop(); spotify.stop(); if (state) writeNow(); });
 }

@@ -99,7 +99,7 @@ input[type=checkbox]{width:44px;height:25px;border-radius:13px;flex:none} input[
 .brand img{width:44px;height:44px} .hero img{width:112px;height:112px;filter:drop-shadow(0 6px 20px #00e8a055)} .hero h1{background-image:linear-gradient(90deg,#d6fff1,#3dfcc0 60%,#12c492)}
 .cards .logo{grid-row:span 2;width:54px;height:54px;--tone:hsl(var(--h) 88% 62%)} .cards button{grid-template-columns:54px 1fr} body[data-preset] .cards .logo{--tone:var(--accent)} #list summary .logo{width:40px;height:40px;--tone:var(--c)}
 </style><link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="panel-studio.css"><link rel="stylesheet" href="faces.css"><link rel="stylesheet" href="panel-more.css"><link rel="stylesheet" href="modes.css"><link rel="stylesheet" href="panel-shell.css"><link rel="stylesheet" href="dock.css"><link rel="stylesheet" href="panel-desk.css"><link rel="stylesheet" href="panel-community.css"><link rel="stylesheet" href="panel-polish.css"><link rel="stylesheet" href="panel-rich.css"><link rel="stylesheet" href="clips.css"><link rel="stylesheet" href="panel-glow.css"><link rel="stylesheet" href="panel-pads.css"><link rel="stylesheet" href="shade.css">
-<nav id="nav"><div class="brand"><img src="icon.png" alt=""><b>Lumipine</b><button id="fold" title="Make the sidebar smaller"></button></div>
+<nav id="nav"><div class="brand"><img src="icon.png" alt=""><b>Lumipine</b><span id="winbtns" hidden></span><button id="fold" title="Make the sidebar smaller"></button></div>
  <label class="navfind"><span id="navmag"></span><input id="navq" placeholder="Find a page or setting" spellcheck="false"></label>
  <div class="navlist"><i id="pill"></i>
  <h5>Desktop</h5><button data-t="add" title="Add widgets"><span>Add widgets</span></button><button data-t="mine" title="My widgets"><span>My widgets</span></button><button data-t="clocks" title="Clock faces"><span>Clock faces</span></button><button data-t="dock" title="Dock"><span>Dock</span></button><button data-t="screens" title="Monitors"><span>Monitors</span></button><button data-t="layouts" title="Layout Presets"><span>Layout Presets</span></button>
@@ -137,6 +137,7 @@ input[type=checkbox]{width:44px;height:25px;border-radius:13px;flex:none} input[
   <div class="opt"><span>Rest my widgets when I start<small>Widgets and this window close, so they stop using memory</small></span><select id="restWhen"><option value="games">A game</option><option value="all">Any game or program</option><option value="off">Never</option></select></div>
   <div class="opt"><span>Bring them back when it closes<small>Or any time: click the tray icon, or press your show and hide hotkey</small></span><input type="checkbox" id="restBack"></div></div>
  <h2>Starting and closing</h2><div class="sheet">
+  <div id="startbox"></div>
   <div class="opt"><span>Start with Windows<small>Open your widgets when you sign in</small></span><input type="checkbox" id="startup"></div>
   <div class="opt"><span>When I close this window</span><select id="closeAction"><option value="ask">Ask me</option><option value="tray">Minimize to tray</option><option value="quit">Quit completely</option></select></div>
   <div class="opt"><span>Quit Lumipine<small>Closes every widget until you open it again</small></span><button id="quit">Quit</button></div></div></div>
