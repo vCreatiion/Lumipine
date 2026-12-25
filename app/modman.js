@@ -20,7 +20,7 @@ async function json(url, soft) {
 }
 // ---- games ----
 const mc = () => path.join(env.home?.() || process.env.APPDATA || '', '.minecraft');
-const known = g => { const [src, id] = g.id.split(/:(.*)/s); return KNOWN.find(k => src === 'steam' ? k.s.includes(id) : src === 'epic' && k.e.includes(id)) || KNOWN.find(k => plain(k.n) === plain(g.name)); };
+const known = g => { if (g.source === 'emu') return undefined; const [src, id] = g.id.split(/:(.*)/s); return KNOWN.find(k => src === 'steam' ? k.s.includes(id) : src === 'epic' && k.e.includes(id)) || KNOWN.find(k => plain(k.n) === plain(g.name)); };
 // where mods go when a game has no Thunderstore loader; keep = leave the zip closed, loose = files go straight in
 const PLACES = { 504230:['Mods', 'keep'], 413150:['Mods'], 294100:['Mods'], 440:['tf/custom'], 240:['cstrike/custom'], 4000:['garrysmod/addons'], 550:['left4dead2/addons', 'loose'], 377160:['Data', 'loose'], 489830:['Data', 'loose'], 72850:['Data', 'loose'], 22380:['Data', 'loose'], 1091500:['archive/pc/mod', 'loose'], 1174180:['lml'], 251570:['Mods'], 292030:['Mods'], 227300:['mod', 'loose'] };
 function detect(g) {
@@ -34,23 +34,25 @@ async function games() {
   const st = env.state(), own = st.modGames ||= [], out = [];
   if (isDir(mc())) out.push({ id:'minecraft', name:'Minecraft', source:'minecraft', dir:mc() });
   for (const x of await env.lib()) if (['steam','epic','gog','ubi'].includes(x.source)) out.push({ id:x.id, name:x.name, source:x.source, dir:x.installed === false ? null : x.dir, workshop:!!x.workshop });
+  for (const x of await env.lib()) if (x.source === 'emu') out.push({ id:x.id, name:x.name, source:'emu', system:x.system, rom:x.path, dir:path.dirname(x.path), dolphin:env.dolphin && ['GameCube','Wii'].includes(x.system) ? env.dolphin() : null });
   for (const o of own) out.push({ ...o, source:'own' }); return out;
 }
 const game = async id => { const g = (await games()).find(x => x.id === id); if (!g) throw say('That game is not in your library any more.'); return g; };
-const loaderOf = g => known(g)?.l || (g.dir && isDir(path.join(g.dir, 'BepInEx')) ? 'bepinex' : g.dir && isDir(path.join(g.dir, 'MelonLoader')) ? 'melonloader' : '');
+const loaderOf = g => g.source === 'emu' ? '' : known(g)?.l || (g.dir && isDir(path.join(g.dir, 'BepInEx')) ? 'bepinex' : g.dir && isDir(path.join(g.dir, 'MelonLoader')) ? 'melonloader' : '');
 const auto = l => /^(bepinex|melonloader|recursive-melonloader)$/.test(l);
-function place(g) { const s = saved(g); if (s.folder) return { abs:s.folder, how:s.how || detect(g)?.how || 'folder' }; const d = detect(g); return d && g.dir ? { abs:path.join(g.dir, d.rel), how:d.how } : null; }
+function place(g) { const s = saved(g); if (g.dolphin && !s.folder) return { abs:g.dolphin, how:'dolphin', rom:g.rom }; if (g.source === 'emu' && !s.folder) return null; if (s.folder) return { abs:s.folder, how:s.how || detect(g)?.how || 'folder' }; const d = detect(g); return d && g.dir ? { abs:path.join(g.dir, d.rel), how:d.how } : null; }
 async function info({ id }) {
-  const g = await game(id), k = known(g), s = saved(g), l = loaderOf(g), sources = g.id === 'minecraft' ? ['mr'] : [...(k ? ['ts'] : []), 'nx', 'gb'], book = read(g);
+  const g = await game(id), k = known(g), s = saved(g), l = loaderOf(g), sources = g.source === 'emu' ? ['gb'] : g.id === 'minecraft' ? ['mr'] : [...(k ? ['ts'] : []), 'nx', 'gb'], book = read(g);
   const mcv = g.id === 'minecraft' ? [...new Set(list(path.join(mc(), 'versions')).map(e => e.name))] : [];
   const loaders = mcv.flatMap(n => { const v = n.match(/\b1\.\d+(?:\.\d+)?\b|\b2\d\.\d+(?:\.\d+)?\b/g)?.pop(), t = n.match(/neoforge|fabric|forge|quilt/i)?.[0].toLowerCase(); return t ? [{ loader:t, version:t === 'neoforge' ? n.match(/neoforge-(\d+\.\d+)/i) ? '1.' + n.match(/neoforge-(\d+\.\d+)/i)[1].replace(/\.0$/, '') : v : v }] : []; });
   return { id, name:g.name, source:g.source, installed:!!g.dir, sources, workshop:g.source === 'steam' ? g.id.slice(6) : null, loader:auto(l) ? l : '', loaders, folder:g.id === 'minecraft' ? mc() : auto(l) && !s.folder ? g.dir : place(g)?.abs || null, gb:s.gb || null, mods:book.map(m => ({ ...m, files:undefined, count:m.files.length })) };
 }
 // ---- what is installed ----
-const bookFile = g => path.join(env.data, 'mods', g.id.replace(/[^\w-]/g, '_') + '.json');
+const shortId = g => g.id.length > 70 ? 'g_' + crypto.createHash('sha1').update(g.id).digest('hex').slice(0, 20) : g.id.replace(/[^\w-]/g, '_');
+const bookFile = g => path.join(env.data, 'mods', shortId(g) + '.json');
 const read = g => { try { const b = JSON.parse(fs.readFileSync(bookFile(g), 'utf8')); return Array.isArray(b) ? b : []; } catch { return []; } };
 const write = (g, b) => { fs.mkdirSync(path.dirname(bookFile(g)), { recursive:true }); fs.writeFileSync(bookFile(g) + '.tmp', JSON.stringify(b)); fs.renameSync(bookFile(g) + '.tmp', bookFile(g)); };
-const store = (g, m, kind) => path.join(env.data, 'mods', kind, g.id.replace(/[^\w-]/g, '_'), m.key.replace(/[^\w.-]/g, '_'));
+const store = (g, m, kind) => path.join(env.data, 'mods', kind, shortId(g), m.key.replace(/[^\w.-]/g, '_'));
 function inside(base, rel) { const full = path.resolve(base, rel), root = path.resolve(base); if (full !== root && !full.startsWith(root + path.sep)) throw say('This mod tries to write outside the game folder, so it was not installed.'); return full; }
 function move(a, b) { fs.mkdirSync(path.dirname(b), { recursive:true }); try { fs.renameSync(a, b); } catch (e) { if (e.code !== 'EXDEV') throw e; fs.copyFileSync(a, b); fs.unlinkSync(a); } }
 function tidy(base, rels) { const dirs = new Set(); for (const r of rels) { let d = path.dirname(r); while (d && d !== '.') { dirs.add(d); d = path.dirname(d); } } for (const d of [...dirs].sort((a, b) => b.length - a.length)) { try { fs.rmdirSync(inside(base, d)); } catch {} } }
@@ -151,17 +153,21 @@ function plan(files, { loader, name, where, dir, src }) {
     const routes = bep ? ['plugins','patchers','monomod','core','config'] : ['mods','plugins','userlibs','userdata','melonloader'], real = bep ? r => 'BepInEx/' + r : r => ({ mods:'Mods', plugins:'Plugins', userlibs:'UserLibs', userdata:'UserData', melonloader:'MelonLoader' })[r], open = r => r === 'config' || r === 'userdata' || r === 'melonloader' || r === 'userlibs' || loader === 'melonloader';
     if (src === 'ts' || low.some(f => /\.dll$/.test(f)) || low.some(f => bep && /(^|\/)bepinex\//.test(f))) return { base:dir, map:files.map(f => { const p = f.split('/'), i = p.slice(0, -1).findIndex(s => routes.includes(s.toLowerCase())); if (i >= 0) { const r = p[i].toLowerCase(), rest = p.slice(i + 1).join('/'); return [f, open(r) ? `${real(r)}/${rest}` : `${real(r)}/${name}/${rest}`]; } if (!bep && !/\.dll$/i.test(f)) return [f, `UserData/${name}/${p.slice(-1)[0]}`]; const rest = p[0].toLowerCase() === 'bepinex' ? p.slice(1).join('/') : f; return [f, bep ? `BepInEx/plugins/${name}/${rest}` : open('mods') ? `Mods/${p.slice(-1)[0]}` : `Mods/${name}/${rest}`]; }) };
   }
+  if (where?.how === 'dolphin') { const id = gameId(where.rom), map = []; for (const f of files) { const p = f.split('/'), i = p.findIndex(s => /^(riivolution|textures|graphicmods|load)$/i.test(s)); if (i >= 0) { const k = p[i].toLowerCase(), rest = p.slice(i + 1); map.push([f, k === 'load' ? rest.join('/') : [{ riivolution:'Riivolution', textures:'Textures', graphicmods:'GraphicMods' }[k], ...rest].join('/')]); } else if (/\.(png|dds)$/i.test(f) && id && /^(tex1_|.*_m\d*\.)/i.test(p.at(-1))) map.push([f, `Textures/${id}/${name}/${p.at(-1)}`]); } return map.length ? { base:where.abs, map } : null; }
   if (!where) return null; const last = path.basename(where.abs).toLowerCase(), tops = new Set(files.map(f => f.split('/')[0]));
   let strip = files.every(f => f.toLowerCase().includes('/' + last + '/') || f.toLowerCase().startsWith(last + '/')) ? files[0].split('/').findIndex(s => s.toLowerCase() === last) + 1 : 0;
   const cut = f => f.split('/').slice(strip).join('/'), loose = !strip && (tops.size > 1 || files.some(f => !f.includes('/')));
   if (where.how === 'loose') { if (!strip && tops.size === 1 && !loose) strip = 1; return { base:where.abs, map:files.map(f => [f, cut(f)]).filter(x => x[1]) }; }
   return { base:where.abs, map:files.map(f => [f, loose ? `${name}/${f}` : cut(f)]).filter(x => x[1]) };
 }
+// a disc's own six-letter id, which Dolphin uses for texture folders
+function gameId(rom) { try { const fd = fs.openSync(rom, 'r'), b = Buffer.alloc(6); fs.readSync(fd, b, 0, 6, /\.(rvz|wia)$/i.test(rom) ? 0x58 : /\.wbfs$/i.test(rom) ? 0x200 : 0); fs.closeSync(fd); const s = b.toString('latin1'); return /^[A-Z0-9]{6}$/.test(s) ? s : ''; } catch { return ''; } }
+const PATCH = /\.(ips|bps)$/i;
 const RISKY = /\.(exe|bat|cmd|msi|ps1|vbs|scr|com|lnk|js|jar)$/i;
 async function put(g, meta, file) {   // unpack, plan, and lay the files in
   const l = loaderOf(g), where = place(g), stage = fs.mkdtempSync(path.join(env.data, 'mods', 'tmp-')), sorted = path.join(stage, 'sorted'), raw = path.join(stage, 'raw'); fs.mkdirSync(raw); fs.mkdirSync(sorted);
   try {
-    let p, said = ''; const ext = path.extname(meta.file || '').toLowerCase(), closed = !['.zip','.7z','.rar','.gz','.tar'].includes(ext);
+    let p, said = ''; if (g.source === 'emu') { let patch = PATCH.test(meta.file || '') ? file : null, un = false; if (!patch && /\.(zip|7z|rar)$/i.test(meta.file || '')) { try { await unpack(file, raw); un = true; } catch { throw say('The download could not be unpacked. It may be damaged.'); } const f = walk(raw).filter(x => PATCH.test(x)); if (f.length === 1) patch = inside(raw, f[0]); } if (patch) { const st = fs.statSync(g.rom); if (st.size > 80e6) throw say('This patch is for a cartridge game, and this game is too big for it.'); const out = require('./patch').apply(fs.readFileSync(g.rom), fs.readFileSync(patch)); if (out.error) throw say(out.error); const n = `${path.basename(g.rom, path.extname(g.rom)).slice(0, 90)} - ${safe(meta.name)}${path.extname(g.rom)}`; fs.writeFileSync(path.join(sorted, n), out.data); const b0 = read(g), old = b0.find(x => x.key === meta.key); if (old) await remove({ id:g.id, key:meta.key }); const m = { key:meta.key, src:meta.src, name:meta.name, author:meta.author || '', version:meta.version || '', text:text(meta.text, 220), stamp:meta.stamp || '', icon:meta.icon || null, page:meta.page || null, kind:'mod', base:path.dirname(g.rom), files:[n], on:true, at:Date.now(), loader:false }; lay(g, m, sorted); write(g, [...read(g), m]); return { ok:true, risky:0, note:'It is a new game next to the original. Press refresh to see it.' }; } if (un) { fs.rmSync(raw, { recursive:true, force:true }); fs.mkdirSync(raw); } } const ext = path.extname(meta.file || '').toLowerCase(), closed = !['.zip','.7z','.rar','.gz','.tar'].includes(ext);
     if (g.id === 'minecraft') { const base = path.join(mc(), KINDS[meta.kind] || 'mods'); fs.copyFileSync(file, path.join(raw, safe(meta.file))); p = { base, map:[[safe(meta.file), safe(meta.file)]] }; }
     else if (closed || (where?.how === 'keep' && !auto(l))) { if (RISKY.test(meta.file)) throw say('This download is a program, not a mod file. Open its page if you want to run it yourself.'); if (!where && !auto(l)) return { need:'folder' }; const n = safe(meta.file); fs.copyFileSync(file, path.join(raw, n)); p = auto(l) ? plan([n], { loader:l, name:safe(meta.name), where, dir:g.dir, src:meta.src }) : { base:where.abs, map:[[n, n]] }; if (!p) return { need:'folder' }; }
     else { try { await unpack(file, raw); } catch { throw say(ext === '.zip' ? 'The download could not be unpacked. It may be damaged.' : `Windows on this PC can't unpack ${ext.slice(1)} files. Unpack it yourself, then use "Install from a file" with a zip.`); } const files = walk(raw); if (!files.length) throw say('The download was empty.'); if (!meta.text) { const mf = files.filter(f => /(^|\/)(manifest|mod|info|modinfo)\.json$/i.test(f)).sort((x, y) => x.length - y.length)[0]; if (mf) try { const j = JSON.parse(fs.readFileSync(path.join(raw, mf), 'utf8').replace(/^\uFEFF/, '')); said = String(j.description || j.Description || ''); } catch {} } p = plan(files, { loader:l, name:safe(meta.src === 'ts' ? meta.key.slice(3).replace('/', '-') : meta.name), where, dir:g.dir, src:meta.src }); if (!p) return { need:'folder' }; }

@@ -1,6 +1,7 @@
+let latest;   // the last state the main process sent
 const $ = id => document.getElementById(id);
-const TONES = { clips:350, dock:220, launcher:265, discord:236, rune:42, wiki:28, claude:18, web:200, favorites:48, spotify:145, applemusic:345, ytmusic:2, lofi:310, clock:160, weather:205, calendar:355, todo:130, notes:50, countdown:25, folder:38, search:190, quick:55, battery:120, system:165, photo:285, gallery:325 };
-const GROUPS_ = 0, GROUPS = { 'Games and apps':['launcher','clips','discord','rune','wiki','claude','web','favorites'], 'Music':['spotify','applemusic','ytmusic','lofi'], 'Every day':['clock','weather','calendar','todo','notes','countdown'], 'Your desktop':['dock','folder','search','quick','battery','system','photo','gallery'] };
+const TONES = { globe:205, xtree:145, mymusic:280, clips:350, dock:220, launcher:265, discord:236, rune:42, wiki:28, claude:18, web:200, favorites:48, spotify:145, applemusic:345, ytmusic:2, lofi:310, clock:160, weather:205, calendar:355, todo:130, notes:50, countdown:25, folder:38, search:190, quick:55, battery:120, system:165, photo:285, gallery:325 };
+const GROUPS_ = 0, GROUPS = { 'Christmas':['globe','xtree'], 'Games and apps':['launcher','clips','discord','rune','wiki','claude','web','favorites'], 'Music':['mymusic','spotify','applemusic','ytmusic','lofi'], 'Every day':['clock','weather','calendar','todo','notes','countdown'], 'Your desktop':['dock','folder','search','quick','battery','system','photo','gallery'] };
 for (const [name, kinds] of Object.entries(GROUPS)) $('cards').append(el('h2', {}, name), el('div', { class:'cards' }, ...kinds.map(k => {
   const art = logo(k); art.style.setProperty('--h', TONES[k]); return el('button', { onclick:() => api.add(k) }, art, NAMES[k], el('small', {}, HINTS[k])); })));
 const NAVICON = { pads:'pad', add:'plus', look:'palette', mine:'grid', set:'cog', gallery:'photo', community:'people', library:'shelf', profile:'person', wstudio:'window', fstudio:'folder', istudio:'star', wall:'brush', fxs:'heart', clocks:'clock', hotkeys:'keys', setups:'gallery', backup:'save', papers:'photo', packs:'box', dock:'dock', screens:'screens', layouts:'launcher' };
@@ -12,7 +13,7 @@ const openRows = new Set();
 for (const c of ['#7c6cff','#a855f7','#d946ef','#ec4899','#ff5c8a','#ef4444','#b91c1c','#f97316','#ff9f43','#f5c518','#a3e635','#22c55e','#22c58b','#14b8a6','#06b6d4','#2eb8ff','#3b82f6','#1d4ed8','#6366f1','#fda4af','#c4b5fd','#94a3b8','#475569'])
   $('wheelBtn').before(el('button', { style:'background:' + c, title:c, onclick:() => api.settings({ theme:{ accent:c } }) }));
 // color wheel (hue = angle, strength = distance from centre, plus brightness)
-let latest, target = null, hsv = [0, 0, 1];
+let target = null, hsv = [0, 0, 1];
 const toHex = ([h, s, v]) => '#' + [5, 3, 1].map(n => { const k = (n + h / 60) % 6; return Math.round(255 * (v - v * s * Math.max(0, Math.min(k, 4 - k, 1)))).toString(16).padStart(2, '0'); }).join('');
 function toHsv(hex) {
   const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255), v = Math.max(r, g, b), d = v - Math.min(r, g, b);

@@ -1,6 +1,6 @@
 // Everything people can share (themes, widgets, icons, folder looks) passes through here before Lumipine will use it.
 // Nothing is kept unless it is a known field with a harmless value: no code, no local paths, no web pictures.
-const STYLES = ['blurple','glass','light','solid','frost','midnight','ocean','sunset','forest','aurora','neon','rgb','synthwave','galaxy','waves','clean','vivid','clash','castle'];
+const STYLES = ['blurple','glass','light','solid','frost','midnight','ocean','sunset','forest','aurora','neon','rgb','synthwave','galaxy','waves','clean','vivid','clash','castle','snowfall','hearth'];
 const SHAPES = ['rounded','sharp','soft','leaf','drop','cut','hex','ticket','arch','slant','circle'];
 const PARTICLES = ['none','snow','petals','fireflies','stars','bubbles','embers','rain','leaves','orbs'], BORDERS = ['none','glow','pulse','comet','rainbow'], MOTIONS = ['none','float','breathe','tilt','shimmer'];
 const F_SHAPES = ['classic','paper','tile','sqtile','pill','compact','round','square','box','book','hex','cloud','heart','shield','circle'], F_FINISH = ['classic','glass','neon','holo','crystal','gold','carbon','candy'], F_FX = ['none','glow','sparkle','ring','shadow'], F_ANIM = ['open','bounce','wobble','spin','float','pulse','none'];
@@ -34,7 +34,7 @@ function block(b, trusted) {
 }
 const design = (d = {}, trusted) => ({ w:num(d?.w, 120, 1400, 320), h:num(d?.h, 80, 1000, 200), bg:one(d?.bg, ['theme','color','none']), color:hex(d?.color, '#101626'), blocks:(Array.isArray(d?.blocks) ? d.blocks : []).slice(0, 60).map(b => block(b, trusted)).filter(Boolean) });
 // A whole desktop setup. Only looks and positions are kept: never notes, tasks, shortcuts, cities, file paths or account details.
-const WIDGETS = ['dock','clips','clock','notes','todo','folder','system','countdown','photo','spotify','launcher','web','claude','rune','wiki','discord','applemusic','ytmusic','lofi','weather','calendar','search','quick','battery','favorites','gallery','custom'];
+const WIDGETS = ['dock','clips','globe','xtree','mymusic','clock','notes','todo','folder','system','countdown','photo','spotify','launcher','web','claude','rune','wiki','discord','applemusic','ytmusic','lofi','weather','calendar','search','quick','battery','favorites','gallery','custom'];
 const FACES = ['classic','arc','stack','analog','rings','flip','neon','words','dots','orbit','world','glass'];
 function widgetLooks(d = {}) { const o = {}; for (const k of ['look','scene','version','design','record']) if (word(d?.[k])) o[k] = word(d[k]); if (FACES.includes(d?.face)) o.face = d.face; if (['bottom','top','left','right'].includes(d?.side)) o.side = d.side; for (const k of ['h24','seconds','bare','shut']) if (d?.[k] === true) o[k] = true; return o; }
 const layout = (l = {}) => ({ preset:one(l?.preset, ['','emerald','sakura']), theme:theme({ ...l?.theme, folder:undefined, picture:l?.theme?.picture }), folder:folder(l?.folder || {}), sync:one(l?.sync, ['','same','shades']), w:num(l?.w, 800, 8000, 1920), h:num(l?.h, 500, 5000, 1040),

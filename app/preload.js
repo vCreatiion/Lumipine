@@ -11,6 +11,8 @@ contextBridge.exposeInMainWorld('api', {
   dockApp: (k, u, b) => r.invoke('dockApp', k, u, b),
   dockShow: (k, a, b) => r.invoke('dockShow', k, a, b), dockMove: b => r.send('dockMove', b), dockLeave: () => r.send('dockLeave'), onDockin: f => r.on('dockin', (e, m) => f(m)),
   introDone: () => r.send('introDone'), start: (a, p) => r.invoke('start', a, p), panelWin: a => r.send('panelWin', a), onFull: f => r.on('panelFull', (e, on) => f(on)),
+  retro: (a, p) => r.invoke('retro', a, p), onRetro: f => r.on('retroWork', (e, m) => f(m)),
+  songs: (a, p) => r.invoke('songs', a, p), songsLive: on => r.send('songsLive', on),
   pads: (a, p) => r.invoke('pads', a, p), onPads: f => r.on('pads', (e, m) => f(m)),
   hub: (a, p) => r.invoke('hub', a, p),
   mods: (a, p) => r.invoke('mods', a, p), onMods: f => r.on('modWork', (e, m) => f(m)),

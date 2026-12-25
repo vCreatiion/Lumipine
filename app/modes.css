@@ -32,3 +32,7 @@ body[data-two] .gauges .gauge+.gauge{--accent:var(--accent2)}
 body[data-style=castle]{--bg:5,18,24;--dim:#a9cdd3} body[data-style=castle] #fx{--scene:url(themes/s/castle.jpg)} body.full[data-style=castle] #fx{--scene:url(themes/castle.jpg)} body[data-style=castle] #fx::after{background:linear-gradient(180deg,rgba(var(--bg),.50),rgba(var(--bg),.72))}
 .banner{flex-wrap:wrap} .banner .bantext{flex:1 0 190px;min-width:0} .banner .row{flex:0 1 auto;gap:7px}
 body[data-font] :is(.face,.stage,.herotext,.big,.mclock,#title,kbd){font-family:var(--font),"Segoe UI Variable","Segoe UI",sans-serif}
+
+body[data-style=snowfall]{--bg:8,18,46;--dim:#bcd2f2} body[data-style=snowfall] #fx{--scene:url(themes/s/snowfall.jpg)} body.full[data-style=snowfall] #fx{--scene:url(themes/snowfall.jpg)} body[data-style=snowfall] #fx::after{background:linear-gradient(180deg,rgba(var(--bg),.42),rgba(var(--bg),.68))}
+body[data-style=hearth]{--bg:34,12,12;--dim:#ecc9ae} body[data-style=hearth] #fx{--scene:url(themes/s/hearth.jpg)} body.full[data-style=hearth] #fx{--scene:url(themes/hearth.jpg)} body[data-style=hearth] #fx::after{background:linear-gradient(180deg,rgba(var(--bg),.42),rgba(var(--bg),.68))}
+body[data-kind=launcher]:is([data-style=snowfall],[data-style=hearth]) #fx::after{background:linear-gradient(180deg,rgba(var(--bg),.62),rgba(var(--bg),.8))}

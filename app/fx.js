@@ -18,7 +18,7 @@ function fxDraw(c, s, t, tone) {
   for (const p of list) {
     const pad = p.r * 2 + 10, x = wrap(p.x + p.vx * t + Math.sin(t * (.5 + p.q * .7) + p.a) * p.sw, w, pad), y = wrap(p.y + p.vy * t + (kind === 'fireflies' ? Math.cos(t * .6 + p.a * 2) * p.sw : 0), h, pad), blink = .5 + .5 * Math.sin(t * (1 + p.q * 2) + p.a);
     c.globalAlpha = 1;
-    if (kind === 'snow') { c.fillStyle = `rgba(255,255,255,${.35 + p.z * .5})`; c.beginPath(); c.arc(x, y, p.r, 0, 7); c.fill(); }
+    if (kind === 'snow') { c.fillStyle = c.strokeStyle = '#fff'; if (p.z > .86) { c.globalAlpha = .8; c.lineWidth = Math.max(.7, p.r * .2); c.save(); c.translate(x, y); c.rotate(p.a + t * (.2 + p.q * .4)); const L = p.r * 1.9; for (let i = 0; i < 6; i++) { c.rotate(Math.PI / 3); c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -L); c.moveTo(-L * .28, -L * .86); c.lineTo(0, -L * .56); c.lineTo(L * .28, -L * .86); c.stroke(); } c.restore(); } else { c.globalAlpha = (.35 + p.z * .5) * .28; c.beginPath(); c.arc(x, y, p.r * 1.9, 0, 7); c.fill(); c.globalAlpha = .35 + p.z * .55; c.beginPath(); c.arc(x, y, p.r * .9, 0, 7); c.fill(); } }
     else if (kind === 'rain') { c.strokeStyle = `rgba(190,220,255,${.16 + p.z * .28})`; c.lineWidth = Math.max(1, p.r * .06); c.beginPath(); c.moveTo(x, y); c.lineTo(x - p.r * .1, y + p.r); c.stroke(); }
     else if (kind === 'petals' || kind === 'leaves') { c.save(); c.translate(x, y); c.rotate(t * (.4 + p.q) + p.a); c.scale(1, .35 + .6 * Math.abs(Math.sin(t * (.8 + p.q) + p.a)));
       c.fillStyle = kind === 'petals' ? `hsla(${328 + p.q * 18} 90% ${76 + p.z * 12}% / ${.55 + p.z * .4})` : `hsla(${14 + p.q * 34} 78% ${44 + p.z * 14}% / ${.6 + p.z * .35})`;

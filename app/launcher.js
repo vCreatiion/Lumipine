@@ -20,26 +20,29 @@ function launcherView() {
   const nameOf = it => d.overrides[it.id]?.name || it.name;
   const BUILTIN = [['all','All','grid'], ['steam','Steam','game'], ['epic','Epic','launcher'], ['app','Programs','window'], ['emu','Emulators','emu'],
     ['workshop','Workshop','work'], ['mods','Mods','wrench'], ['watch','Watch','film'], ['get','Install','download'], ['files','Files','folder']];
-  const SOURCES = { gog:'GOG', ubi:'Ubisoft', steam:'Steam', epic:'Epic', app:'Program', file:'Shortcut', emu:'Emulated' };
+  const SOURCES = { gog:'GOG', ubi:'Ubisoft', steam:'Steam', epic:'Epic', app:'Program', file:'Shortcut', emu:'Emulated' }, retroBox = el('div', { class:'retrobox', hidden:true });
   const belongs = (x, t) => t === 'get' ? x.installed === false : x.installed !== false && (t === 'all' || (t === 'workshop' ? x.workshop : x.source === t));
 
   const tabs = el('nav', { class:'side' });
   const search = el('input', { class:'field', placeholder:'Search your library' });
   const grid = el('div', { class:'tiles' }), status = el('div', { class:'dim status' });
   const layer = el('div', { class:'layer', hidden:true });
-  const shut = () => { layer.hidden = true; layer.replaceChildren(); };
+  const shut = () => { layer.classList.remove('free'); layer.hidden = true; layer.replaceChildren(); };
   layer.onpointerdown = e => { if (e.target === layer) shut(); };
 
-  function menu(title, rows) {
-    layer.replaceChildren(el('div', { class:'menu' }, el('b', {}, title),
-      ...rows.map(([label, glyph, fn]) => el('button', { onclick:() => { shut(); fn(); } }, icon(glyph), label))));
-    layer.hidden = false;
+  let spot = null; body.addEventListener('pointerdown', e => { spot = [e.clientX, e.clientY]; }, true);
+  function menu(title, rows) {   // opens where the pointer is, and stays inside the window
+    const m = el('div', { class:'menu pop', role:'menu' }, el('b', {}, title),
+      ...rows.map(([label, glyph, fn]) => el('button', { role:'menuitem', class:/^(remove|delete|uninstall|hide)/i.test(label) ? 'danger' : '', onclick:() => { shut(); fn(); } }, el('i', {}, icon(glyph)), el('span', {}, label))));
+    m.onkeydown = e => { const l = [...m.querySelectorAll('button')], i = l.indexOf(document.activeElement), to = { ArrowDown:i + 1, ArrowUp:i - 1, Home:0, End:l.length - 1 }[e.key]; if (to !== undefined) { e.preventDefault(); l[(to + l.length) % l.length].focus(); } if (e.key === 'Escape') shut(); };
+    layer.replaceChildren(m); layer.hidden = false; const L = layer.getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight;
+    if (spot && L.width > w + 40) { layer.classList.add('free'); m.style.left = Math.max(10, Math.min(spot[0] - L.left + 4, L.width - w - 10)) + 'px'; m.style.top = Math.max(10, Math.min(spot[1] - L.top + 4, L.height - h - 10)) + 'px'; } m.querySelector('button')?.focus({ preventScroll:true });
   }
   function ask(title, value, done) {
     const input = el('input', { class:'field', value, maxLength:40 });
     const ok = () => { const v = input.value.trim(); shut(); if (v) done(v); };
     input.onkeydown = e => { if (e.key === 'Enter') ok(); if (e.key === 'Escape') shut(); };
-    layer.replaceChildren(el('div', { class:'menu' }, el('b', {}, title), input, el('button', { onclick:ok }, 'Save')));
+    layer.classList.remove('free'); layer.replaceChildren(el('div', { class:'menu' }, el('b', {}, title), input, el('button', { onclick:ok }, 'Save')));
     layer.hidden = false; input.focus(); input.select();
   }
 
@@ -73,6 +76,7 @@ function launcherView() {
       ...d.folders.filter(x => x !== f).map(x => [`Add to ${x.name}`, x.icon, () => addTo(x, it)]),
       ['Add to a new folder…', 'plus', () => newFolder(x => x.items.push({ id:it.id, name:it.name, path:it.custom ? it.path : undefined }))],
       ...(f ? [['Remove from this folder', 'close', () => { f.items = f.items.filter(x => x.id !== it.id); save(); draw(); }]] : []),
+      ...(it.source === 'emu' ? [['Find mods for this game', 'wrench', () => { d.modGame = it.id; d.tab = 'mods'; save(); draw(); }]] : []),
       ...(it.installed === false || it.source === 'app' || it.source === 'emu' ? [] : [['Controller layout…', 'game', () => api.panelAt('pads', { id:it.id, name:nameOf(it) })]]),
       ...(it.installed === false ? [] : [['Set a keyboard shortcut…', 'keys', () => api.panelAt('hotkeys', { action:'launch', arg:it.custom ? it.path : it.id, label:nameOf(it) })]]),
       ['Rename', 'notes', () => ask('Rename', nameOf(it), v => { o().name = v; save(); draw(); })],
@@ -238,11 +242,11 @@ function launcherView() {
       el('h4', {}, 'My folders'), ...d.folders.map(f => tab(f.id, f.name, f.icon, f)), el('button', { class:'new', title:'New folder', onclick:() => newFolder() }, icon('plus'), el('span', {}, 'New folder')));
     tabs.scrollTop = at;
     watcher.disconnect();
-    const inFiles = ['files','mods','watch'].includes(d.tab), inWeb = drawStore();
+    const inFiles = ['files','mods','watch','emu'].includes(d.tab), inWeb = drawStore();
     for (const n of [bar, grid, others, status, emuBar, heading, views]) n.style.display = inFiles || (inWeb && n !== status) ? 'none' : '';
-    files.hidden = d.tab !== 'files'; modBox.hidden = d.tab !== 'mods'; watchBox.hidden = d.tab !== 'watch';
+    files.hidden = d.tab !== 'files'; modBox.hidden = d.tab !== 'mods'; watchBox.hidden = d.tab !== 'watch'; retroBox.hidden = d.tab !== 'emu';
     document.ondragover = dragOver; document.ondrop = dropIn;
-    if (inWeb) return; if (d.tab === 'watch') return watchView(watchBox, { d, save, menu, status }); if (d.tab === 'mods') return modsView(modBox, { d, save, menu, ask, firstThatLoads, play:id => { const it = library.find(x => x.id === id); if (it) start(it); }, status }); if (inFiles) return filesView(files, { d, save, menu, ask, library:() => library });
+    if (inWeb) return; if (d.tab === 'emu') return emuView(retroBox, { d, save, menu, ask, status, start, itemMenu, newFolder, load, addEmu, info:() => emu, loading:() => loading, library:() => library, nameOf, firstThatLoads, mods:id => { d.modGame = id; d.tab = 'mods'; save(); draw(); } }); if (d.tab === 'watch') return watchView(watchBox, { d, save, menu, status }); if (d.tab === 'mods') return modsView(modBox, { d, save, menu, ask, firstThatLoads, play:id => { const it = library.find(x => x.id === id); if (it) start(it); }, status }); if (inFiles) return filesView(files, { d, save, menu, ask, library:() => library });
     const items = visible(); if (!folder() || d.sort) items.sort(ORDER[d.sort] || ORDER.name);
     const here = folder()?.name || BUILTIN.find(b => b[0] === d.tab)?.[1] || STORES[d.tab].name;
     const count = `${items.length} ${items.length === 1 ? 'item' : 'items'}`, bannered = !!ABOUT[d.tab];
@@ -324,7 +328,7 @@ function launcherView() {
   const views = el('div', { class:'views' }, sizer, sort, toggle);
   const bar = el('div', { class:'bar' }, el('label', { class:'searchbox' }, icon('search'), search), edit, el('button', { title:'Themes', onclick:() => themePicker(layer) }, icon('palette')), el('button', { title:'Scan again', onclick:() => load(true) }, icon('refresh')), full);
   const files = el('div', { class:'files', hidden:true }), modBox = el('div', { class:'modbox', hidden:true }), watchBox = el('div', { class:'modbox', hidden:true });
-  body.append(el('div', { class:'launchpad' }, tabs, el('div', { class:'pane' }, storeBar, web, zone, bar, el('div', { class:'headrow' }, heading, views), grid, files, modBox, watchBox, status)), layer);
+  body.append(el('div', { class:'launchpad' }, tabs, el('div', { class:'pane' }, storeBar, web, zone, bar, el('div', { class:'headrow' }, heading, views), grid, files, modBox, watchBox, retroBox, status)), layer);
   addEventListener('looks', () => { if (d.tab === 'files' && !document.querySelector('.sheet')) draw(); });
   load(false);
 }

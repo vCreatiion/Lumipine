@@ -103,7 +103,7 @@ function ytHere(on) {
 }
 const views = {
   custom: () => customView(),
-  discord: () => discordView(), clips: () => clipsView(),
+  discord: () => discordView(), clips: () => clipsView(), globe: () => globeView(), xtree: () => xtreeView(), mymusic: () => mymusicView(),
   lofi: () => lofiView(),
   rune: () => runeView(), wiki: () => wikiView(),
   claude() {
@@ -269,7 +269,7 @@ $('#gear').append(icon('gear')); $('#close').append(icon('close'));
 $('#gear').onclick = () => !me ? 0 : me.type === 'clock' ? api.panelAt('clocks', id) : me.type === 'custom' ? api.panelAt('wstudio') : me.type === 'launcher' ? api.panelAt('fstudio') : me.type === 'dock' ? api.panelAt('dock') : api.panel();
 $('#close').onclick = () => api.remove(id); $('#close').title = 'Remove this widget';
 // drag from the title bar, or from any empty part of a simple widget. The mouse stays visible to the page, so buttons always show up.
-const BUSY = ['launcher','clips','web','discord','wiki','files','notes','todo','folder','favorites','search','quick','dock'], HANDS = 'button,input,textarea,select,a,video,webview,label,[contenteditable],.line.seek,.menu,.sheet,.scroll,#grip,.tools';
+const BUSY = ['launcher','clips','globe','xtree','mymusic','web','discord','wiki','files','notes','todo','folder','favorites','search','quick','dock'], HANDS = 'button,input,textarea,select,a,video,webview,label,[contenteditable],.line.seek,.menu,.sheet,.scroll,#grip,.tools';
 let hold = null;
 function mayGrab(t) { if (state.locked || document.body.classList.contains('full') || me.type === 'dock') return false; const inHead = t.closest('header'); if (t.id === 'title') return document.activeElement !== t; if (t.closest(HANDS)) return false; if (inHead) return true; if (BUSY.includes(me.type)) return false; for (let n = t; n && n !== document.body; n = n.parentElement) if (n.onclick || n.tabIndex >= 0 || getComputedStyle(n).cursor === 'pointer') return false; return true; }
 document.addEventListener('pointerdown', e => { if (e.button || !me || !mayGrab(e.target)) return; hold = { x:e.screenX, y:e.screenY, id:e.pointerId, on:false, t:e.target }; });

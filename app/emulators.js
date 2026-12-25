@@ -85,6 +85,9 @@ function systemFor(file, emu) {
   const e = EMULATORS.find(x => x.key === emu);
   return e && e.key !== 'retroarch' ? e.systems[0] : null;
 }
+// box art comes from the open libretro thumbnail collection, which goes by the full file name
+const ART = { NES:'Nintendo - Nintendo Entertainment System', SNES:'Nintendo - Super Nintendo Entertainment System', 'Nintendo 64':'Nintendo - Nintendo 64', GameCube:'Nintendo - GameCube', Wii:'Nintendo - Wii', 'Wii U':'Nintendo - Wii U', 'Game Boy':'Nintendo - Game Boy', 'Game Boy Advance':'Nintendo - Game Boy Advance', 'Nintendo DS':'Nintendo - Nintendo DS', 'Nintendo 3DS':'Nintendo - Nintendo 3DS', Genesis:'Sega - Mega Drive - Genesis', 'Master System':'Sega - Master System - Mark III', PSP:'Sony - PlayStation Portable', PlayStation:'Sony - PlayStation', 'PlayStation 2':'Sony - PlayStation 2', 'PlayStation 3':'Sony - PlayStation 3', Dreamcast:'Sega - Dreamcast', Xbox:'Microsoft - Xbox', 'Xbox 360':'Microsoft - Xbox 360', 'PS Vita':'Sony - PlayStation Vita' };
+function boxArt(g) { const sys = /\.gbc$/i.test(g.path) ? 'Nintendo - Game Boy Color' : /\.gg$/i.test(g.path) ? 'Sega - Game Gear' : ART[g.system]; if (!sys) return []; const stem = path.basename(g.path, path.extname(g.path)).replace(/[&*/:`<>?\\|"]/g, '_'), names = [stem, ...(/\(/.test(stem) ? [] : [stem + ' (USA)', stem + ' (USA, Europe)', stem + ' (World)'])], u = (k, n) => `https://thumbnails.libretro.com/${encodeURIComponent(sys)}/${k}/${encodeURIComponent(n)}.png`; return [...names.map(n => u('Named_Boxarts', n)), u('Named_Titles', stem)]; }
 const clean = name => name.replace(/\s*[([].*?[)\]]/g, '').replace(/_/g, ' ').trim() || name;
 function coverFor(file) {
   const dir = path.dirname(file), stem = path.basename(file, path.extname(file));
@@ -145,4 +148,4 @@ function command(g, emulators, choice) {
   }
   return core ? { exe:e.path, args:['-L', core, g.path] } : { error:`RetroArch has no core for ${g.system}. Download one inside RetroArch first.` };
 }
-module.exports = { EMULATORS, identify, scan, command, systemFor };
+module.exports = { boxArt, SYSTEMS, DISC, EMULATORS, identify, scan, command, systemFor };
