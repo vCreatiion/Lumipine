@@ -165,4 +165,5 @@ async function scan() {
   return [...onSteam, ...more, ...steamAvailable(steamRoot, onSteam), ...mergeEpic(onEpic, epicCatalog(path.join(data, 'Catalog', 'catcache.bin'))),
     ...programs([menu(programData), menu(env.APPDATA || '')])].sort((a, b) => a.name.localeCompare(b.name));
 }
-module.exports = { regValue, gog, ubisoft, scan, steam, epic, programs, workshop, appInfo, steamAvailable, epicCatalog, mergeEpic };
+const steamRoot = async () => { const r = process.platform === 'win32' && await regValue('HKCU\\Software\\Valve\\Steam', 'SteamPath') || path.join(process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)', 'Steam'); return fs.existsSync(r) ? r : ''; };
+module.exports = { steamRoot, regValue, gog, ubisoft, scan, steam, epic, programs, workshop, appInfo, steamAvailable, epicCatalog, mergeEpic };
