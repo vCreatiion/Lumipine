@@ -14,4 +14,13 @@ jobs:
         with:
           node-version: 24
       - run: npm ci && npm i --no-save playwright-core
-      - run: node wintest/pads.js
+      - run: |
+          choco install vigembus -y --no-progress | Select-Object -Last 4
+          choco install steam -y --no-progress | Select-Object -Last 3
+          Start-Process "C:\Program Files (x86)\Steam\steam.exe" -ArgumentList '-silent'
+          Start-Sleep 100
+          Get-PnpDevice | Where-Object FriendlyName -like '*Virtual Gamepad*' | Format-Table Status,FriendlyName
+        shell: pwsh
+        continue-on-error: true
+      - run: node wintest/vdf.js
+      - run: node wintest/vpad.js
