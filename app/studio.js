@@ -187,7 +187,7 @@ async function shots() {
   return { w:a.width, h:a.height, list:out };
 }
 // ---- backup and restore ----
-const KEEP = ['theme','folder','folderSync','folders','icons','designs','themes','layouts','widgets','hotkeys','shelf','activeLayout','classic','locked','onTop','closeAction','market','sharer','realFolders','beforeMode','shade','rest','snap','iconStyle','walls','perf','posted','liked','profile'];
+const KEEP = ['theme','folder','folderSync','folders','icons','designs','themes','layouts','widgets','hotkeys','shelf','activeLayout','classic','locked','onTop','closeAction','market','sharer','realFolders','beforeMode','shade','rest','snap','iconStyle','walls','perf','posted','liked','profile','pads'];
 const PICKEYS = ['src','bg','file','icon','cover','img','image'], isPic = v => typeof v === 'string' && path.isAbsolute(v) && !v.startsWith('\\\\') && /\.(png|jpe?g|webp|gif|bmp)$/i.test(v);
 function eachPicture(o, fn) { if (Array.isArray(o)) o.forEach(x => eachPicture(x, fn)); else if (Array.isArray(o?.pictures) && o.pictures.some(isPic)) { o.pictures = o.pictures.map(v => isPic(v) ? fn(v) ?? v : v); const { pictures, ...rest } = o; eachPicture(rest, fn); } else if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) { if (PICKEYS.includes(k) && isPic(v)) { const n = fn(v); if (n !== undefined) o[k] = n; } else if (v && typeof v === 'object') eachPicture(v, fn); } }
 function pack(withPictures) {

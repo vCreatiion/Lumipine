@@ -6,7 +6,7 @@ function discordView() {
   api.dockApp('has').then(h => { if (!wait.isConnected) return; wait.remove(); if (!h?.discord || !h.can) return discordWeb(h?.discord); 
     const zone = appZone({ key:'discord', name:'Discord', open:room => api.dockApp('discord', '', room), other:el('button', { onclick:() => { d.web = true; commit(); zone.hide(); render(); } }, 'Use the website instead') });
     const show = () => { d.held = true; commit(); zone.show(); }; zone.off = () => { d.held = false; commit(); };
-    body.append(el('div', { class:'bar webbar' }, el('b', { class:'dtitle' }, 'Discord'), el('span', { class:'gap' }), discordFrames(), el('button', { title:'Give Discord its own window back', onclick:() => { zone.off(); zone.hide(); zone.start(show); } }, icon('external'), 'Let go'), el('button', { onclick:() => { d.web = true; d.held = false; commit(); zone.hide(); render(); } }, 'Website')), zone.box);
+    body.append(el('div', { class:'bar webbar' }, el('span', { class:'gap' }), discordFrames(), el('button', { title:'Give Discord its own window back', onclick:() => { zone.off(); zone.hide(); zone.start(show); } }, icon('external'), 'Let go'), el('button', { onclick:() => { d.web = true; d.held = false; commit(); zone.hide(); render(); } }, 'Website')), zone.box);
     d.held !== false ? show() : zone.start(show); });
 }
 function discordWeb(hasApp = true) {

@@ -12,7 +12,7 @@ app.setName('Lumipine');
 // widgets share one page process instead of having one each, and no spare one is kept waiting; saves a lot of memory
 app.commandLine.appendSwitch('process-per-site');
 app.commandLine.appendSwitch('disable-features', 'SpareRendererForSitePerProcess');
-const winapi = require('./winapi'), layer = require('./layer'), dockin = require('./dockin'), hub = require('./hub');
+const winapi = require('./winapi'), layer = require('./layer'), dockin = require('./dockin'), hub = require('./hub'), pads = require('./pads');
 const modman = require('./modman'), runeplug = require('./runeplug'), catalog = require('./catalog'), runewiki = require('./runewiki');
 const studio = require('./studio'), hotkeys = require('./hotkeys'), desk = require('./desk');
 const SIZES = { clips:[480,400], dock:[600,130], custom:[336,216], weather:[345,186], calendar:[323,240], search:[552,88], quick:[336,228], battery:[332,160], favorites:[554,157], gallery:[352,156], lofi:[400,600], clock:[300,170], notes:[280,260], todo:[280,320], folder:[340,260], system:[280,230], countdown:[280,180], photo:[320,240], spotify:[360,280], ytmusic:[360,280], launcher:[880,580], web:[640,460], claude:[260,210], rune:[400,640], wiki:[440,640], discord:[900,640], applemusic:[360,280] };
@@ -597,11 +597,12 @@ else {
     const ask = async (props, extra = {}) => (await dialog.showOpenDialog({ properties:props, ...extra })).filePaths?.[0];
     modman.init({ lib, state:() => state, save, data:app.getPath('userData'), downloads:() => app.getPath('downloads'), open:u => shell.openExternal(u), pickFolder:at => ask(['openDirectory'], { title:'Pick a folder', defaultPath:at }), pickFile:() => ask(['openFile'], { title:'Pick a mod you downloaded' }) });
     ipcMain.handle('wiki', async (e, action, p) => { if (!Object.hasOwn(runewiki.ACTIONS, action)) return; try { return await runewiki.ACTIONS[action](p && typeof p === 'object' ? p : {}); } catch (err) { if (!err.plain) console.error('wiki', action, err); return { error:err.plain ? err.message : "That didn't work. Try again." }; } });
+    ipcMain.handle('pads', (e, action, p) => pads.run(action, p, BrowserWindow.fromWebContents(e.sender)));
     ipcMain.handle('hub', (e, action, p) => hub.run(action, p));
     ipcMain.handle('watch', async (e, action, p) => { if (!Object.hasOwn(catalog.ACTIONS, action)) return; try { return await catalog.ACTIONS[action](p && typeof p === 'object' ? p : {}); } catch (err) { if (!err.plain) console.error('watch', action, err); return { error:err.plain ? err.message : "That didn't work. Try again." }; } });
     runeplug.init({ data:app.getPath('userData') }); ipcMain.handle('runePlug', async (e, action, p) => { if (!Object.hasOwn(runeplug.ACTIONS, action)) return; try { return await runeplug.ACTIONS[action](p && typeof p === 'object' ? p : {}); } catch (err) { if (!err.plain) console.error('runelite', action, err); return { error:err.plain ? err.message : "That didn't work. Try again." }; } });
     ipcMain.handle('mods', async (e, action, p) => { if (!Object.hasOwn(modman.ACTIONS, action)) return; try { const r = await modman.ACTIONS[action](p && typeof p === 'object' ? p : {}, m => { if (!e.sender.isDestroyed()) e.sender.send('modWork', m); }); if (action === 'folderOf') { if (r) shell.openPath(r); return true; } return r; } catch (err) { if (!err.plain) console.error('mods', action, err); return { error:err.plain ? err.message : "That didn't work. Try again." }; } });
-    layer.init({ wins, get state() { return state; }, resting:desk.resting }); dockin.init({ up:layer.up }); hub.init({ get state() { return state; }, save });
+    layer.init({ wins, get state() { return state; }, resting:desk.resting }); dockin.init({ up:layer.up }); pads.init({ get state() { return state; }, save, library:() => lib(), send:m => { if (panel && !panel.isDestroyed()) panel.webContents.send('pads', m); } }); pads.watch(); hub.init({ get state() { return state; }, save });
     state.widgets.forEach(openWidget); overlay(); openPanel();
     tray = new Tray(nativeImage.createFromPath(path.join(__dirname,'icon-small.png')).resize({ width:32, height:32, quality:'best' }));
     tray.setToolTip('Lumipine');
@@ -617,5 +618,5 @@ else {
     const run = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run';
     execFile('reg', ['query', run, '/v', 'NebulaDeck'], { windowsHide:true }, err => { if (err) return; app.setLoginItemSettings({ openAtLogin:true }); execFile('reg', ['delete', run, '/v', 'NebulaDeck', '/f'], { windowsHide:true }, () => {}); });
   });
-  app.on('before-quit', () => { quitting = true; layer.stop(); dockin.leave(); hotkeys.stop(); spotify.stop(); if (state) writeNow(); });
+  app.on('before-quit', () => { quitting = true; pads.stop(); layer.stop(); dockin.leave(); hotkeys.stop(); spotify.stop(); if (state) writeNow(); });
 }

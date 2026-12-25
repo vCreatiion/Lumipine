@@ -10,6 +10,7 @@ contextBridge.exposeInMainWorld('api', {
   grab: id => r.send('grab', id), letGo: () => r.send('letGo'), widgetMenu: id => r.send('widgetMenu', id), widgetDo: (id, a) => r.send('widgetDo', id, a), onFlash: f => r.on('flash', () => f()),
   dockApp: (k, u, b) => r.invoke('dockApp', k, u, b),
   dockShow: (k, a, b) => r.invoke('dockShow', k, a, b), dockMove: b => r.send('dockMove', b), dockLeave: () => r.send('dockLeave'), onDockin: f => r.on('dockin', (e, m) => f(m)),
+  pads: (a, p) => r.invoke('pads', a, p), onPads: f => r.on('pads', (e, m) => f(m)),
   hub: (a, p) => r.invoke('hub', a, p),
   mods: (a, p) => r.invoke('mods', a, p), onMods: f => r.on('modWork', (e, m) => f(m)),
   runePlug: (a, p) => r.invoke('runePlug', a, p), jagex: p => r.invoke('jagex', p),

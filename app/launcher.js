@@ -73,6 +73,7 @@ function launcherView() {
       ...d.folders.filter(x => x !== f).map(x => [`Add to ${x.name}`, x.icon, () => addTo(x, it)]),
       ['Add to a new folder…', 'plus', () => newFolder(x => x.items.push({ id:it.id, name:it.name, path:it.custom ? it.path : undefined }))],
       ...(f ? [['Remove from this folder', 'close', () => { f.items = f.items.filter(x => x.id !== it.id); save(); draw(); }]] : []),
+      ...(it.installed === false || it.source === 'app' || it.source === 'emu' ? [] : [['Controller layout…', 'game', () => api.panelAt('pads', { id:it.id, name:nameOf(it) })]]),
       ...(it.installed === false ? [] : [['Set a keyboard shortcut…', 'keys', () => api.panelAt('hotkeys', { action:'launch', arg:it.custom ? it.path : it.id, label:nameOf(it) })]]),
       ['Rename', 'notes', () => ask('Rename', nameOf(it), v => { o().name = v; save(); draw(); })],
       ...(state.icons?.length ? [['Use an icon I made…', 'star', () => madeIcons(url => { o().icon = url; save(); draw(); })]] : []),

@@ -126,5 +126,5 @@ PAGE.backup = async fresh => {
 };
 
 // opened from somewhere else, such as a widget's gear button or "Set a keyboard shortcut"
-async function arrive() { const w = await api.panelWhere(); if (!w || !document.querySelector(`#nav [data-t="${w[0]}"]`)) return; if (w[0] === 'clocks' && w[1]) clockId = w[1]; latest ||= await api.get(); page(w[0]); if (w[0] === 'hotkeys' && w[1]?.action) editHotkey({ action:w[1].action, arg:String(w[1].arg), label:w[1].label }); }
+async function arrive() { const w = await api.panelWhere(); if (!w || !document.querySelector(`#nav [data-t="${w[0]}"]`)) return; if (w[0] === 'clocks' && w[1]) clockId = w[1]; latest ||= await api.get(); if (w[0] === 'pads' && w[1]?.id) padFor = { id:String(w[1].id), name:String(w[1].name) }; page(w[0]); if (w[0] === 'hotkeys' && w[1]?.action) editHotkey({ action:w[1].action, arg:String(w[1].arg), label:w[1].label }); }
 api.onGoto(arrive); arrive();
